@@ -2,8 +2,8 @@ package com.matteolobello.launcher.ui.dialog;
 
 import android.app.Dialog;
 import android.content.pm.ApplicationInfo;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.matteolobello.launcher.R;
 import com.matteolobello.launcher.ui.activity.LauncherActivity;

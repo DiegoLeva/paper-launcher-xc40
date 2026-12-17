@@ -5,7 +5,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.view.View;
 
 import com.matteolobello.launcher.R;
@@ -51,29 +51,26 @@ public class CustomizationDialog extends Dialog implements View.OnClickListener 
 
     @Override
     public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.customization_default_launcher:
-                dismiss();
+        // Con AGP 8 gli id delle risorse non sono costanti: niente switch.
+        final int id = view.getId();
+        if (id == R.id.customization_default_launcher) {
+            dismiss();
 
-                mLauncherActivity.startActivity(new Intent("android.settings.HOME_SETTINGS"));
-                break;
-            case R.id.customization_wallpaper:
-                dismiss();
+            mLauncherActivity.startActivity(new Intent("android.settings.HOME_SETTINGS"));
+        } else if (id == R.id.customization_wallpaper) {
+            dismiss();
 
-                Intent intent = new Intent(Intent.ACTION_SET_WALLPAPER);
-                mLauncherActivity.startActivityForResult(intent, LauncherActivity.WALLPAPER_SELECT_INTENT_CODE);
-                break;
-            case R.id.customization_edit_dock_icons:
-                dismiss();
+            Intent intent = new Intent(Intent.ACTION_SET_WALLPAPER);
+            mLauncherActivity.startActivityForResult(intent, LauncherActivity.WALLPAPER_SELECT_INTENT_CODE);
+        } else if (id == R.id.customization_edit_dock_icons) {
+            dismiss();
 
-                mLauncherActivity.startDockIconsEditing();
-                break;
-            case R.id.customization_icon_pack:
-                dismiss();
+            mLauncherActivity.startDockIconsEditing();
+        } else if (id == R.id.customization_icon_pack) {
+            dismiss();
 
-                mLauncherActivity.finish();
-                mLauncherActivity.startActivity(new Intent(mLauncherActivity, IconPackChooserActivity.class));
-                break;
+            mLauncherActivity.finish();
+            mLauncherActivity.startActivity(new Intent(mLauncherActivity, IconPackChooserActivity.class));
         }
     }
 

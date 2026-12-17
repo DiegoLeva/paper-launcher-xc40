@@ -1,8 +1,8 @@
 package com.matteolobello.launcher.ui.adapter.fragment;
 
-import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentManager;
-import android.support.v4.app.FragmentPagerAdapter;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentPagerAdapter;
 
 import com.matteolobello.launcher.ui.fragment.HomeScreenDockFragment;
 import com.matteolobello.launcher.ui.fragment.MostLaunchedAppsDockFragment;

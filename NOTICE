@@ -1,0 +1,16 @@
+Paper XC40 (paper-launcher-xc40)
+Fork di Paper Launcher, Copyright (c) 2017 Matteo Lobello, licenza MIT (vedi LICENSE).
+
+Questo progetto contiene codice di terze parti:
+
+1. AndroidSlidingUpPanel 3.4.0 (Umano), licenza Apache-2.0
+   https://github.com/umano/AndroidSlidingUpPanel
+   Sorgenti in app/src/main/java/com/sothree/slidinguppanel, risorse in
+   app/src/main/res/values/attrs_slidinguppanel.xml e drawable/above_shadow.xml,
+   drawable/below_shadow.xml. Testo della licenza:
+   third_party/AndroidSlidingUpPanel/LICENSE.txt.
+   Modifiche: migrazione ad AndroidX e alle API dirette della piattaforma.
+
+2. BottomSheetBehaviorV2 (app/src/main/java/com/matteolobello/launcher/ui/bottomsheet),
+   derivato da BottomSheetBehavior di The Android Open Source Project, licenza Apache-2.0.
+   Modifiche: migrazione ad AndroidX e Material Components.

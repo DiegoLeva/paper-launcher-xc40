@@ -1,0 +1,57 @@
+# Paper XC40: istruzioni per Claude Code
+
+Fork di Paper Launcher (Matteo Lobello, MIT) con un riquadro nativo nella home che mostra lo stato
+della Volvo XC40 di Diego e offre comandi rapidi tramite le API ufficiali Volvo.
+Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Rispondere sempre in italiano.
+
+## Regole
+
+- Procedere per fasi, in ordine. Fine fase: build verde, commit, resoconto di 3-5 righe a Diego.
+  Fermarsi solo ai CHECKPOINT o quando serve una decisione o un'azione di Diego.
+- **Segreti**: VCC API key, client ID, client secret, token e VIN mai nel codice, nel repository,
+  nei log, nei commenti o nelle pagine web. Si inseriscono solo dalla schermata di configurazione
+  sul telefono. Non chiedere a Diego di incollarli in chat.
+- **Auto reale**: nessun test automatico chiama le API Volvo reali (MockWebServer). Un comando
+  reale parte solo con l'ok esplicito di Diego, uno per volta.
+- Token di prova (`VOLVO_TEST_TOKEN`, `VOLVO_API_KEY` in variabili d'ambiente locali): solo GET
+  reali con curl per verificare il parsing. Mai salvarli su file.
+- Commit piccoli con messaggi chiari. Aggiornare questo file a ogni fase.
+- Pubblicare (repo pubblico, push, GitHub Pages) solo dopo l'ok di Diego in chat.
+
+## Ambiente di build (PC di Diego, Windows)
+
+- SDK: quello di Visual Studio, `C:\Program Files (x86)\Android\android-sdk` (platform 34/35,
+  build-tools 35.0.0, platform-tools). **Non è scrivibile** e non ha la cartella `licenses`:
+  Gradle non deve scaricare componenti, per questo `buildToolsVersion '35.0.0'` è fissato.
+  `local.properties` (non versionato) contiene `sdk.dir`.
+- JDK per Gradle: `C:\Program Files (x86)\Android\openjdk\jdk-17.0.12`. Il `JAVA_HOME` di sistema
+  punta a un JDK 8, quindi va impostato a ogni comando:
+  `$env:JAVA_HOME="C:\Program Files (x86)\Android\openjdk\jdk-17.0.12"; .\gradlew.bat assembleDebug`
+- adb: `C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe` (non è nel PATH).
+- `gh` autenticato come `DiegoLeva`.
+
+## Scelte tecniche
+
+- Gradle 8.9, AGP 8.7.3, Kotlin 2.0.21, compileSdk 35, targetSdk 34, minSdk 26, Java/Kotlin 17.
+- `namespace` = `com.matteolobello.launcher`, `applicationId` = `it.diegoleva.paperlauncher`.
+- Repository solo `google()` e `mavenCentral()`, niente Jetifier.
+- AndroidSlidingUpPanel 3.4.0 dipende da `com.android.support:*:26.0.2`: i sorgenti (dal
+  sources jar di Maven Central, verificato con SHA-1) sono copiati in
+  `app/src/main/java/com/sothree/slidinguppanel` e migrati ad AndroidX. Licenza in
+  `third_party/AndroidSlidingUpPanel`, crediti in `NOTICE`.
+- Con AGP 8 gli `R.id` non sono costanti: niente `switch` sugli id.
+- SlidingUpPanel: `Canvas.save(CLIP_SAVE_FLAG)` (rimosso in API 28) sostituito da `canvas.save()`.
+- Lint: `ExpiredTargetSdkVersion` e `OldTargetApi` disattivati (app personale, targetSdk 34 voluto).
+- Home: `ACTION_CLOSE_SYSTEM_DIALOGS` è deprecato; la pressione di Home è gestita anche in
+  `LauncherActivity.onNewIntent` (criterio di Launcher3) con un debounce di 500 ms.
+
+## Stato delle fasi
+
+- [x] Fase 0: prerequisiti verificati (git, JDK 17, SDK 35, adb, gh).
+- [x] Fase 1: fork e modernizzazione. `assembleDebug` verde. Non provata su telefono (nessun
+  dispositivo collegato via adb): da verificare home, drawer, dock, icon pack.
+- [ ] Fase 2: repository GitHub e pagine web (CHECKPOINT).
+- [ ] Fase 3: modulo Volvo (login e API).
+- [ ] Fase 4: riquadro (interfaccia e comandi).
+- [ ] Fase 5: build firmata, installazione e primo avvio.
+- [ ] Fase 6: verifica finale.

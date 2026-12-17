@@ -12,15 +12,16 @@ import android.graphics.Rect;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.Vibrator;
-import android.support.design.widget.CoordinatorLayout;
-import android.support.v4.content.ContextCompat;
-import android.support.v4.view.ViewPager;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.CardView;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.LinearLayoutManager;
-import android.support.v7.widget.RecyclerView;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
+import androidx.viewpager.widget.ViewPager;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -121,6 +122,20 @@ public class LauncherActivity extends AppCompatActivity implements
      * Used to handle the most launched apps
      */
     private MostLaunchedHelper mMostLaunchedHelper;
+
+    /**
+     * Receiver registrati a runtime, da deregistrare in onDestroy
+     */
+    private HomeButtonPressWatcher mHomeButtonPressWatcher;
+    private AppListUpdateWatcher mAppListUpdateWatcher;
+    private ScreenOffWatcher mScreenOffWatcher;
+
+    /**
+     * Gestione della pressione di Home (broadcast deprecato + onNewIntent)
+     */
+    private static final long HOME_PRESS_DEBOUNCE_MILLIS = 500;
+    private boolean mHasFocus;
+    private long mLastHomePressMillis;
 
     /**
      * Handle shadow alpha on app drawer scroll
@@ -224,17 +239,59 @@ public class LauncherActivity extends AppCompatActivity implements
 
         setAppDrawerData();
 
-        HomeButtonPressWatcher homeButtonPressWatcher = new HomeButtonPressWatcher(this);
-        homeButtonPressWatcher.setOnHomePressedListener(this);
-        homeButtonPressWatcher.startWatching();
+        mHomeButtonPressWatcher = new HomeButtonPressWatcher(this);
+        mHomeButtonPressWatcher.setOnHomePressedListener(this);
+        mHomeButtonPressWatcher.startWatching();
 
-        AppListUpdateWatcher appListUpdateWatcher = new AppListUpdateWatcher(this);
-        appListUpdateWatcher.setOnMustUpdateAppListListener(this);
-        appListUpdateWatcher.startWatching();
+        mAppListUpdateWatcher = new AppListUpdateWatcher(this);
+        mAppListUpdateWatcher.setOnMustUpdateAppListListener(this);
+        mAppListUpdateWatcher.startWatching();
 
-        ScreenOffWatcher screenOffWatcher = new ScreenOffWatcher(this);
-        screenOffWatcher.setOnScreenOffListener(this);
-        screenOffWatcher.startWatching();
+        mScreenOffWatcher = new ScreenOffWatcher(this);
+        mScreenOffWatcher.setOnScreenOffListener(this);
+        mScreenOffWatcher.startWatching();
+    }
+
+    @Override
+    protected void onDestroy() {
+        mHomeButtonPressWatcher.stopWatching();
+        mAppListUpdateWatcher.stopWatching();
+        mScreenOffWatcher.stopWatching();
+
+        super.onDestroy();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+
+        mHasFocus = hasFocus;
+    }
+
+    /**
+     * ACTION_CLOSE_SYSTEM_DIALOGS è deprecato: la pressione di Home arriva anche qui
+     * (launchMode singleTask). Stesso criterio di Launcher3 per capire se eravamo già in home.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+
+        if (!Intent.ACTION_MAIN.equals(intent.getAction())) {
+            return;
+        }
+
+        boolean alreadyOnHome = mHasFocus
+                && (intent.getFlags() & Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) != Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT;
+        if (alreadyOnHome) {
+            onHomePressed();
+        } else {
+            // Ritorno in home da un'altra app: si riparte dalla home pulita.
+            mSlidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED);
+            if (mBottomSheetBehavior.getState() == BottomSheetBehaviorV2.STATE_EXPANDED) {
+                mBottomSheetBehavior.setState(BottomSheetBehaviorV2.STATE_COLLAPSED);
+            }
+            mLastHomePressMillis = SystemClock.elapsedRealtime();
+        }
     }
 
     @Override
@@ -323,6 +380,18 @@ public class LauncherActivity extends AppCompatActivity implements
 
     @Override
     public void onHomePressed() {
+        // Il broadcast e onNewIntent possono arrivare entrambi per la stessa pressione.
+        long now = SystemClock.elapsedRealtime();
+        if (now - mLastHomePressMillis < HOME_PRESS_DEBOUNCE_MILLIS) {
+            return;
+        }
+        mLastHomePressMillis = now;
+
+        // Dal broadcast: conta solo se la home era già in primo piano.
+        if (!mHasFocus) {
+            return;
+        }
+
         if (isAppDrawerOpened()) {
             mSlidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED);
         } else {

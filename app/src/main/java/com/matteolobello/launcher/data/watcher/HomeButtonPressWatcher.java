@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 
+import androidx.core.content.ContextCompat;
+
 import com.matteolobello.launcher.data.watcher.base.BaseEventWatcher;
 
 public class HomeButtonPressWatcher implements BaseEventWatcher {
@@ -27,14 +29,19 @@ public class HomeButtonPressWatcher implements BaseEventWatcher {
     @Override
     public void startWatching() {
         if (mReceiver != null) {
-            mContext.registerReceiver(mReceiver, mFilter);
+            // Solo broadcast di sistema: arrivano anche con RECEIVER_NOT_EXPORTED (Android 14+).
+            ContextCompat.registerReceiver(mContext, mReceiver, mFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
         }
     }
 
     @Override
     public void stopWatching() {
         if (mReceiver != null) {
-            mContext.unregisterReceiver(mReceiver);
+            try {
+                mContext.unregisterReceiver(mReceiver);
+            } catch (IllegalArgumentException ignored) {
+                // Non era registrato.
+            }
         }
     }
 
