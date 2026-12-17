@@ -17,6 +17,8 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
   reali con curl per verificare il parsing. Mai salvarli su file.
 - Commit piccoli con messaggi chiari. Aggiornare questo file a ogni fase.
 - Pubblicare (repo pubblico, push, GitHub Pages) solo dopo l'ok di Diego in chat.
+- Commit con l'email noreply di GitHub (impostata in `.git/config` del repo): l'email personale
+  di Diego non deve finire nella storia pubblica.
 
 ## Ambiente di build (PC di Diego, Windows)
 
@@ -87,8 +89,8 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - [x] Fase 0: prerequisiti verificati (git, JDK 17, SDK 35, adb, gh).
 - [x] Fase 1: fork e modernizzazione. `assembleDebug` verde. Non provata su telefono (nessun
   dispositivo collegato via adb): da verificare home, drawer, dock, icon pack.
-- [ ] Fase 2: README e pagine `docs/` fatti e committati in locale. Manca l'ok di Diego per
-  creare il repo pubblico, fare push e attivare GitHub Pages (CHECKPOINT).
+- [x] Fase 2: repo pubblico https://github.com/DiegoLeva/paper-launcher-xc40 (ramo `main`), Pages da
+  `main:/docs` su https://diegoleva.github.io/paper-launcher-xc40/ (index, terms, callback: 200).
 - [x] Fase 3: modulo Volvo (login e API). 55 test JVM verdi. Mai provato con l'auto vera.
 - [x] Fase 4: riquadro, comandi e impostazioni. 82 test JVM verdi (anche il rendering in PNG).
   Non provato su telefono: gesti, BiometricPrompt, vibrazione e Maps da verificare sul dispositivo.
