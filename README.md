@@ -40,7 +40,30 @@ $env:JAVA_HOME = "C:\percorso\del\jdk-17"
 
 `local.properties` (non versionato) deve contenere `sdk.dir`. Per la build firmata serve
 `keystore.properties` (non versionato) con `storeFile`, `storePassword`, `keyAlias`,
-`keyPassword`.
+`keyPassword`. Conserva il file `.jks` e la sua password: senza, non potrai installare
+aggiornamenti sopra l'app già installata.
+
+```powershell
+.\gradlew.bat assembleRelease
+# APK in app\build\outputs\apk\release\app-release.apk
+adb install -r app\build\outputs\apk\release\app-release.apk
+```
+
+## Primo avvio
+
+1. Installa l'APK (con `adb install -r` o copiandolo sul telefono).
+2. Premi Home e scegli **Paper XC40** come app Home predefinita (oppure da Impostazioni →
+   App → App predefinite → App Home).
+3. Il riquadro in alto mostra «Collega la tua Volvo»: tocca **Configura**.
+4. Apri il portale Volvo **dal telefono**, copia VCC API key, client ID e client secret e
+   incollali nei campi. L'indirizzo di ritorno è già compilato.
+5. Tocca **Prova connessione** (deve indicare quante auto trova), poi **Accedi con Volvo ID** e
+   spunta **Ricordami**.
+6. Primo test: torna alla home e tocca «aggiornato…» per aggiornare i dati. Poi, con l'auto in
+   vista, tieni premuto **Luci**: deve lampeggiare.
+
+Gesti nella home: scorri in su per le app, in giù per le notifiche, tieni premuto su un'area
+vuota del riquadro per Aggiorna, Impostazioni Volvo, Esci.
 
 ## Configurare la parte Volvo
 

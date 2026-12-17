@@ -92,5 +92,7 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - [x] Fase 3: modulo Volvo (login e API). 55 test JVM verdi. Mai provato con l'auto vera.
 - [x] Fase 4: riquadro, comandi e impostazioni. 82 test JVM verdi (anche il rendering in PNG).
   Non provato su telefono: gesti, BiometricPrompt, vibrazione e Maps da verificare sul dispositivo.
-- [ ] Fase 5: build firmata, installazione e primo avvio.
+- [ ] Fase 5: APK release firmato (schema v2) e guida al primo avvio nel README. Keystore
+  `%USERPROFILE%\.android\paper-xc40.jks`, alias `paperxc40`, password solo in
+  `keystore.properties` (non versionato). Manca l'installazione: nessun telefono collegato.
 - [ ] Fase 6: verifica finale.
