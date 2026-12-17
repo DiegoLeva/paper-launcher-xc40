@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: token, configurazione e dati dell'auto restano solo su questo telefono. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="paperxc40_secure_prefs.xml" />
+        <exclude domain="sharedpref" path="paperxc40_prefs.xml" />
+        <exclude domain="file" path="volvo_state.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="paperxc40_secure_prefs.xml" />
+        <exclude domain="sharedpref" path="paperxc40_prefs.xml" />
+        <exclude domain="file" path="volvo_state.json" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 e precedenti: token, configurazione e dati dell'auto non vanno nei backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="paperxc40_secure_prefs.xml" />
+    <exclude domain="sharedpref" path="paperxc40_prefs.xml" />
+    <exclude domain="file" path="volvo_state.json" />
+</full-backup-content>

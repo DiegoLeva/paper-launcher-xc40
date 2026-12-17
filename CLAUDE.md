@@ -45,13 +45,34 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - Home: `ACTION_CLOSE_SYSTEM_DIALOGS` è deprecato; la pressione di Home è gestita anche in
   `LauncherActivity.onNewIntent` (criterio di Launcher3) con un debounce di 500 ms.
 
+## Modulo Volvo (`com.matteolobello.launcher.volvo`)
+
+- `VolvoModule`: service locator unico (scope app `SupervisorJob + Main.immediate`).
+- `auth/`: PKCE S256, `TokenClient` (Basic auth, ripiego su credenziali nel body dopo
+  `invalid_client`, modalità salvata), `AuthManager` (refresh con Mutex e rotazione,
+  `invalid_grant` = sessione scaduta), `LoginFlow` (Custom Tab o WebView), `OAuthRedirectActivity`
+  (schema `paperxc40://oauth`, chiamato dalla pagina `docs/callback/`).
+- `data/SecureStore`: AES-256-GCM con chiave nel Keystore (`paperxc40_secure`). Config, token e
+  VIN solo lì. Prefs e cache esclusi dal backup (`res/xml/backup_rules.xml`,
+  `data_extraction_rules.xml`).
+- `api/VolvoApiClient`: 401 = un refresh e un nuovo tentativo; 403/404 = sezione non supportata,
+  si riprova dopo 24 h; 429 = pausa (Retry-After o 60 s); 5xx/rete = dati vecchi segnati come
+  non aggiornati. Contatore chiamate giornaliero (limite morbido 8000), 10 comandi al minuto.
+  Log solo in debug e con il VIN mascherato (`RedactingLogger`).
+- `data/VolvoRepository`: livelli FAST 3 min, SLOW 30 min, DAILY 24 h, massimo 6 richieste
+  insieme. La cache `filesDir/volvo_state.json` passa da `VehicleSnapshot.sanitize`: niente VIN
+  (anche dentro gli `href` di `/commands`).
+- Test JVM con MockWebServer e fixture finte (VIN `TESTVIN0000000001`); `org.json:json` serve solo
+  ai test perché `android.jar` nei test JVM ha `JSONObject` vuoto.
+
 ## Stato delle fasi
 
 - [x] Fase 0: prerequisiti verificati (git, JDK 17, SDK 35, adb, gh).
 - [x] Fase 1: fork e modernizzazione. `assembleDebug` verde. Non provata su telefono (nessun
   dispositivo collegato via adb): da verificare home, drawer, dock, icon pack.
-- [ ] Fase 2: repository GitHub e pagine web (CHECKPOINT).
-- [ ] Fase 3: modulo Volvo (login e API).
+- [ ] Fase 2: README e pagine `docs/` fatti e committati in locale. Manca l'ok di Diego per
+  creare il repo pubblico, fare push e attivare GitHub Pages (CHECKPOINT).
+- [x] Fase 3: modulo Volvo (login e API). 55 test JVM verdi. Mai provato con l'auto vera.
 - [ ] Fase 4: riquadro (interfaccia e comandi).
 - [ ] Fase 5: build firmata, installazione e primo avvio.
 - [ ] Fase 6: verifica finale.

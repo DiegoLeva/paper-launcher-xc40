@@ -11,4 +11,15 @@
         <item name="android:colorAccent" tools:ignore="NewApi">@color/colorAccent</item>
     </style>
 
+    <!-- Schermate Volvo (impostazioni, login in WebView): chiare come il resto di Paper. -->
+    <style name="VolvoTheme" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
+        <item name="colorOnPrimary">@color/colorTextBrightBackground</item>
+        <item name="colorSecondary">@color/colorAccent</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
 </resources>
