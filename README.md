@@ -57,8 +57,8 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 3. Il riquadro in alto mostra «Collega la tua Volvo»: tocca **Configura**.
 4. Apri il portale Volvo **dal telefono**, copia VCC API key, client ID e client secret e
    incollali nei campi. L'indirizzo di ritorno è già compilato.
-5. Tocca **Prova connessione** (deve indicare quante auto trova), poi **Accedi con Volvo ID** e
-   spunta **Ricordami**.
+5. Tocca **Accedi con Volvo ID** e spunta **Ricordami**. Poi tocca **Prova connessione**: deve
+   indicare quante auto trova.
 6. Primo test: torna alla home e tocca «aggiornato…» per aggiornare i dati. Poi, con l'auto in
    vista, tieni premuto **Luci**: deve lampeggiare.
 
