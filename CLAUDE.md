@@ -94,7 +94,13 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - [x] Fase 3: modulo Volvo (login e API). 55 test JVM verdi. Mai provato con l'auto vera.
 - [x] Fase 4: riquadro, comandi e impostazioni. 82 test JVM verdi (anche il rendering in PNG).
   Non provato su telefono: gesti, BiometricPrompt, vibrazione e Maps da verificare sul dispositivo.
-- [ ] Fase 5: APK release firmato (schema v2) e guida al primo avvio nel README. Keystore
+- [x] Fase 5: APK release firmato (schema v2) e guida al primo avvio nel README. Keystore
   `%USERPROFILE%\.android\paper-xc40.jks`, alias `paperxc40`, password solo in
-  `keystore.properties` (non versionato). Manca l'installazione: nessun telefono collegato.
+  `keystore.properties` (non versionato). Installato il 17/12/2026 sul telefono di Diego
+  (Galaxy S25 Ultra SM-S938B, Android 17 / API 37, 1080x2340, 450 dpi; adb serve il debug USB).
+  Verificato: avvio senza crash, riquadro «Collega la tua Volvo» allineato (8/12dp), swipe su =
+  drawer, swipe giù = tendina, pressione lunga sul riquadro = menu, pressione lunga sulla home =
+  personalizzazione con «Impostazioni Volvo», «Configura» apre le impostazioni. Le impostazioni
+  hanno FLAG_SECURE: per controllarle si usa `uiautomator dump`, non `screencap`.
+  La home predefinita di Diego è ancora il Paper Launcher originale (`com.paperlauncher`).
 - [ ] Fase 6: verifica finale.
