@@ -90,6 +90,11 @@
             android:name=".volvo.auth.VolvoLoginActivity"
             android:exported="false"
             android:theme="@style/VolvoTheme" />
+        <activity
+            android:name=".volvo.ui.VolvoSettingsActivity"
+            android:exported="false"
+            android:label="@string/volvo_settings"
+            android:theme="@style/VolvoTheme" />
     </application>
 
 </manifest>

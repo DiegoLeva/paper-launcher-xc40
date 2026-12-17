@@ -52,6 +52,7 @@ import com.matteolobello.launcher.util.IconUtil;
 import com.matteolobello.launcher.util.IntentUtil;
 import com.matteolobello.launcher.util.SDKUtil;
 import com.matteolobello.launcher.util.SystemBarUtil;
+import com.matteolobello.launcher.volvo.ui.VolvoCardView;
 import com.sothree.slidinguppanel.SlidingUpPanelLayout;
 
 import java.lang.ref.WeakReference;
@@ -101,6 +102,7 @@ public class LauncherActivity extends AppCompatActivity implements
     private ImageView mBottomSheetAppInfoImageView;
     private RecyclerView mShortcutsRecyclerView;
     private FrameLayout mWallpaperOverlay;
+    private VolvoCardView mVolvoCardView;
 
     /**
      * The Adapters
@@ -179,6 +181,7 @@ public class LauncherActivity extends AppCompatActivity implements
         mBottomSheetAppTextView = findViewById(R.id.shortcuts_app_title);
         mBottomSheetAppInfoImageView = findViewById(R.id.shortcuts_app_info);
         mShortcutsRecyclerView = findViewById(R.id.shortcuts_recycler_view);
+        mVolvoCardView = findViewById(R.id.volvo_card);
     }
 
     private void setupUi() {
@@ -250,6 +253,16 @@ public class LauncherActivity extends AppCompatActivity implements
         mScreenOffWatcher = new ScreenOffWatcher(this);
         mScreenOffWatcher.setOnScreenOffListener(this);
         mScreenOffWatcher.startWatching();
+
+        // Riquadro Volvo: gli swipe sul riquadro fanno quello che fanno sulla home.
+        mVolvoCardView.attach(this, this::openAppDrawer, this::expandStatusBar);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        mVolvoCardView.refreshIfStale();
     }
 
     @Override
@@ -418,6 +431,8 @@ public class LauncherActivity extends AppCompatActivity implements
         mSlidingUpPanelLayout.setPanelState(SlidingUpPanelLayout.PanelState.COLLAPSED);
     }
 
+    // La home non si chiude mai con Indietro: niente super, come in Launcher3.
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed() {
         if (mBottomSheetBehavior.getState() != BottomSheetBehaviorV2.STATE_COLLAPSED) {

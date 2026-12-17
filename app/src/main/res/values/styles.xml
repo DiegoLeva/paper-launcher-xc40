@@ -12,7 +12,7 @@
     </style>
 
     <!-- Schermate Volvo (impostazioni, login in WebView): chiare come il resto di Paper. -->
-    <style name="VolvoTheme" parent="Theme.MaterialComponents.Light.DarkActionBar">
+    <style name="VolvoTheme" parent="Theme.MaterialComponents.Light">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
         <item name="colorOnPrimary">@color/colorTextBrightBackground</item>

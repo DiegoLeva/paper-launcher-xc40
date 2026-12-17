@@ -14,3 +14,7 @@ Questo progetto contiene codice di terze parti:
 2. BottomSheetBehaviorV2 (app/src/main/java/com/matteolobello/launcher/ui/bottomsheet),
    derivato da BottomSheetBehavior di The Android Open Source Project, licenza Apache-2.0.
    Modifiche: migrazione ad AndroidX e Material Components.
+
+3. Material Icons (Google), licenza Apache-2.0
+   https://github.com/google/material-design-icons
+   Tracciati vettoriali in app/src/main/res/drawable/ic_volvo_*.xml.

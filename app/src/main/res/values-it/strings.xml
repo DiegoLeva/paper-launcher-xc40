@@ -9,4 +9,5 @@
     <string name="default_icon_pack">Default</string>
     <string name="icon_pack_applied">Icon Pack applicato, seleziona Paper XC40 per continuare, per favore</string>
     <string name="default_launcher">Imposta come Launcher di default</string>
+    <string name="volvo_settings">Impostazioni Volvo</string>
 </resources>

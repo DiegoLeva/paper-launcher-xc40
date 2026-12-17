@@ -31,11 +31,31 @@
         app:umanoScrollableView="@+id/apps_recycler_view"
         app:umanoShadowHeight="4dp">
 
-        <com.matteolobello.launcher.ui.view.WorkspaceLayout
-            android:id="@+id/workspace"
+        <!-- Home: area dei gesti con sopra il riquadro Volvo. Il drawer, salendo, copre entrambi. -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@android:color/transparent" />
+            android:layout_height="match_parent">
+
+            <com.matteolobello.launcher.ui.view.WorkspaceLayout
+                android:id="@+id/workspace"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent" />
+
+            <com.matteolobello.launcher.volvo.ui.VolvoCardView
+                android:id="@+id/volvo_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:layout_marginStart="@dimen/standard_padding"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="@dimen/standard_padding"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/colorPrimary"
+                app:cardCornerRadius="2dp"
+                app:cardElevation="2dp" />
+
+        </FrameLayout>
 
         <RelativeLayout
             android:layout_width="match_parent"

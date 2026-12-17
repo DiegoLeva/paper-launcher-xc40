@@ -65,6 +65,23 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - Test JVM con MockWebServer e fixture finte (VIN `TESTVIN0000000001`); `org.json:json` serve solo
   ai test perché `android.jar` nei test JVM ha `JSONObject` vuoto.
 
+## Riquadro nella home (`volvo/ui`)
+
+- `CardStateMapper` (Kotlin puro, testato su JVM): da `CardInput` (config, login, snapshot, esito
+  ultimo aggiornamento, ora) a `CardUi`. I testi in italiano nascono qui o in `Formats`.
+- `VolvoCardView` (CardView) sopra `WorkspaceLayout` in `content_launcher.xml`. Raccoglie i flow
+  del repository con `repeatOnLifecycle(STARTED)` e un tick di 30 s. Gesti: swipe su = drawer,
+  swipe giù = tendina, pressione lunga su area vuota = menu (Aggiorna, Impostazioni Volvo, Esci).
+- Altezza: sotto 520dp niente immagine, sotto 420dp niente dettagli; se non basta ancora spariscono
+  posizione e riga stati, così i pulsanti restano interi (niente scroll interno).
+- Comandi: `HoldCommandButton` (700 ms, anello, vibrazione), `CommandRunner` (avviso se l'auto non
+  è raggiungibile, BiometricPrompt per Sblocca, Avvio motore e allarme ridotto).
+- `VolvoSettingsActivity` (FLAG_SECURE): chiavi, login, prova connessione, scelta auto, VIN,
+  aggiornamento in background (WorkManager, 30 min, spento di base).
+- `VolvoTheme` deriva da `Theme.MaterialComponents.Light` (barra chiara, testo scuro).
+- `VolvoCardRenderTest` (Robolectric, grafica nativa) disegna il riquadro nei vari stati in
+  `app/build/volvo-card/*.png`: serve a controllare il layout senza telefono.
+
 ## Stato delle fasi
 
 - [x] Fase 0: prerequisiti verificati (git, JDK 17, SDK 35, adb, gh).
@@ -73,6 +90,7 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - [ ] Fase 2: README e pagine `docs/` fatti e committati in locale. Manca l'ok di Diego per
   creare il repo pubblico, fare push e attivare GitHub Pages (CHECKPOINT).
 - [x] Fase 3: modulo Volvo (login e API). 55 test JVM verdi. Mai provato con l'auto vera.
-- [ ] Fase 4: riquadro (interfaccia e comandi).
+- [x] Fase 4: riquadro, comandi e impostazioni. 82 test JVM verdi (anche il rendering in PNG).
+  Non provato su telefono: gesti, BiometricPrompt, vibrazione e Maps da verificare sul dispositivo.
 - [ ] Fase 5: build firmata, installazione e primo avvio.
 - [ ] Fase 6: verifica finale.

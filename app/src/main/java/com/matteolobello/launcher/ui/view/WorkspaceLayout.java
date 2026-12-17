@@ -13,10 +13,11 @@ import com.matteolobello.launcher.ui.activity.LauncherActivity;
 
 public class WorkspaceLayout extends View {
 
-    private static final int SWIPE_UP = 1;
-    private static final int SWIPE_DOWN = 2;
-    private static final int SWIPE_RIGHT = 3;
-    private static final int SWIPE_LEFT = 4;
+    // Pubblici: anche il riquadro Volvo usa lo stesso criterio per gli swipe.
+    public static final int SWIPE_UP = 1;
+    public static final int SWIPE_DOWN = 2;
+    public static final int SWIPE_RIGHT = 3;
+    public static final int SWIPE_LEFT = 4;
 
     public WorkspaceLayout(Context context) {
         this(context, null);
@@ -76,25 +77,29 @@ public class WorkspaceLayout extends View {
             mLauncherActivity.showWorkspaceEditDialog();
         }
 
-        private int getSlope(float x1, float y1, float x2, float y2) {
-            Double angle = Math.toDegrees(Math.atan2(y1 - y2, x2 - x1));
-            if (angle > 45 && angle <= 135) {
-                return SWIPE_UP;
-            }
+    }
 
-            if (angle >= 135 && angle < 180 || angle < -135 && angle > -180) {
-                return SWIPE_LEFT;
-            }
-
-            if (angle < -45 && angle >= -135) {
-                return SWIPE_DOWN;
-            }
-
-            if (angle > -45 && angle <= 45) {
-                return SWIPE_RIGHT;
-            }
-
-            return 0;
+    /**
+     * Direzione di uno swipe dai punti di inizio e fine.
+     */
+    public static int getSlope(float x1, float y1, float x2, float y2) {
+        double angle = Math.toDegrees(Math.atan2(y1 - y2, x2 - x1));
+        if (angle > 45 && angle <= 135) {
+            return SWIPE_UP;
         }
+
+        if (angle >= 135 && angle < 180 || angle < -135 && angle > -180) {
+            return SWIPE_LEFT;
+        }
+
+        if (angle < -45 && angle >= -135) {
+            return SWIPE_DOWN;
+        }
+
+        if (angle > -45 && angle <= 45) {
+            return SWIPE_RIGHT;
+        }
+
+        return 0;
     }
 }

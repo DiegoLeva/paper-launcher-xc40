@@ -11,6 +11,7 @@ import android.view.View;
 import com.matteolobello.launcher.R;
 import com.matteolobello.launcher.ui.activity.IconPackChooserActivity;
 import com.matteolobello.launcher.ui.activity.LauncherActivity;
+import com.matteolobello.launcher.volvo.ui.VolvoSettingsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,11 +35,13 @@ public class CustomizationDialog extends Dialog implements View.OnClickListener 
 
         setContentView(R.layout.dialog_customization);
 
+        View volvo = findViewById(R.id.customization_volvo);
         View defaultLauncher = findViewById(R.id.customization_default_launcher);
         View changeWallpaper = findViewById(R.id.customization_wallpaper);
         View editDockIcons = findViewById(R.id.customization_edit_dock_icons);
         View iconPack = findViewById(R.id.customization_icon_pack);
 
+        volvo.setOnClickListener(this);
         defaultLauncher.setOnClickListener(this);
         changeWallpaper.setOnClickListener(this);
         editDockIcons.setOnClickListener(this);
@@ -53,7 +56,11 @@ public class CustomizationDialog extends Dialog implements View.OnClickListener 
     public void onClick(View view) {
         // Con AGP 8 gli id delle risorse non sono costanti: niente switch.
         final int id = view.getId();
-        if (id == R.id.customization_default_launcher) {
+        if (id == R.id.customization_volvo) {
+            dismiss();
+
+            mLauncherActivity.startActivity(new Intent(mLauncherActivity, VolvoSettingsActivity.class));
+        } else if (id == R.id.customization_default_launcher) {
             dismiss();
 
             mLauncherActivity.startActivity(new Intent("android.settings.HOME_SETTINGS"));

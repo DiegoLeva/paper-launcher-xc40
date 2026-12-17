@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenuto del riquadro Volvo (VolvoCardView). Niente scroll: ciò che non entra si nasconde. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Intestazione: modello, pallino di stato, «aggiornato 3 min fa» -->
+    <LinearLayout
+        android:id="@+id/volvo_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="32dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/volvo_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/volvo_text_primary"
+            android:textSize="20sp"
+            tools:text="XC40" />
+
+        <ImageView
+            android:id="@+id/volvo_header_lock"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="6dp"
+            android:visibility="gone"
+            tools:ignore="ContentDescription"
+            tools:src="@drawable/ic_volvo_lock" />
+
+        <View
+            android:id="@+id/volvo_status_dot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_volvo_dot"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/volvo_subtitle"
+            style="@style/VolvoSecondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Auto in risparmio energetico" />
+
+        <LinearLayout
+            android:id="@+id/volvo_updated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="32dp"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp">
+
+            <ProgressBar
+                android:id="@+id/volvo_spinner"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="6dp"
+                android:indeterminateTint="@color/colorAccent"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/volvo_updated_text"
+                style="@style/VolvoSecondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                tools:text="aggiornato 3 min fa" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Primo caricamento -->
+    <LinearLayout
+        android:id="@+id/volvo_skeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/volvo_skeleton_image"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_volvo_skeleton" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_volvo_skeleton" />
+
+            <View
+                android:layout_width="16dp"
+                android:layout_height="0dp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_volvo_skeleton" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_volvo_skeleton" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_volvo_skeleton" />
+    </LinearLayout>
+
+    <!-- Avviso: non configurato, disconnesso, errore, limite… -->
+    <LinearLayout
+        android:id="@+id/volvo_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/volvo_notice_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/volvo_notice_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:textColor="@color/volvo_text_primary"
+            android:textSize="14sp"
+            tools:text="Sessione Volvo scaduta" />
+
+        <Button
+            android:id="@+id/volvo_notice_action"
+            style="@style/VolvoTextAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Accedi di nuovo" />
+    </LinearLayout>
+
+    <!-- Dati dell'auto -->
+    <LinearLayout
+        android:id="@+id/volvo_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/volvo_image_container"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:layout_marginTop="8dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/volvo_image"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Immagine dell'auto"
+                android:scaleType="fitCenter"
+                tools:ignore="HardcodedText" />
+
+            <FrameLayout
+                android:id="@+id/volvo_lock_badge"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_volvo_badge"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/volvo_lock_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:tint="@android:color/white"
+                    tools:ignore="UseAppTint" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/volvo_energy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/volvo_battery_col"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/VolvoLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:text="Batteria"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:id="@+id/volvo_battery_value"
+                    style="@style/VolvoBigNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:importantForAccessibility="no"
+                    tools:text="78%" />
+
+                <ProgressBar
+                    android:id="@+id/volvo_battery_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:importantForAccessibility="no"
+                    android:max="100"
+                    android:progressDrawable="@drawable/volvo_progress"
+                    tools:progress="78" />
+
+                <TextView
+                    android:id="@+id/volvo_battery_sub"
+                    style="@style/VolvoSecondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:importantForAccessibility="no"
+                    tools:text="42 km elettrici" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/volvo_energy_gap"
+                android:layout_width="16dp"
+                android:layout_height="0dp" />
+
+            <LinearLayout
+                android:id="@+id/volvo_fuel_col"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/VolvoLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:text="Carburante"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:id="@+id/volvo_fuel_value"
+                    style="@style/VolvoBigNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:importantForAccessibility="no"
+                    tools:text="32 l" />
+
+                <TextView
+                    android:id="@+id/volvo_fuel_sub"
+                    style="@style/VolvoSecondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:importantForAccessibility="no"
+                    tools:text="540 km di autonomia" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/colorDivider" />
+
+        <LinearLayout
+            android:id="@+id/volvo_status_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+        <View
+            android:id="@+id/volvo_status_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/colorDivider" />
+
+        <LinearLayout
+            android:id="@+id/volvo_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_volvo_place"
+                android:tint="@color/volvo_text_secondary"
+                tools:ignore="UseAppTint" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/volvo_address"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/volvo_text_primary"
+                    android:textSize="14sp"
+                    tools:text="Via Roma 1, Milano" />
+
+                <TextView
+                    android:id="@+id/volvo_location_time"
+                    style="@style/VolvoSecondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="posizione delle 14:02" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/volvo_navigate"
+                style="@style/VolvoTextAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_volvo_walk"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/colorAccent"
+                android:text="Portami lì"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/volvo_details"
+            style="@style/VolvoSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="2"
+            tools:text="12.345 km · trip 123 km · 6,1 l/100 km" />
+    </LinearLayout>
+
+    <!-- Comandi: si inviano tenendo premuto -->
+    <LinearLayout
+        android:id="@+id/volvo_commands"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="-2dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="-2dp"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/volvo_message"
+        style="@style/VolvoSecondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:visibility="gone"
+        tools:text="Clima avviato alle 14:05" />
+
+</LinearLayout>

@@ -8,4 +8,5 @@
     <string name="default_icon_pack">Standart</string>
     <string name="icon_pack_applied">Icon Pack angewandt, bitte wähle Paper XC40 aus, um fortzufahren</string>
     <string name="default_launcher">Als Standart-Launcher auswählen</string>
+    <string name="volvo_settings">Volvo-Einstellungen</string>
 </resources>

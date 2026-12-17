@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    tools:ignore="HardcodedText,Autofill">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/VolvoSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dati dell'app creata sul portale Volvo Developer. Restano cifrati su questo telefono e non vengono inviati altrove." />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/VolvoTextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="VCC API key"
+            app:endIconMode="password_toggle">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/settings_api_key"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/VolvoTextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Client ID">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/settings_client_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="text|textNoSuggestions"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/VolvoTextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Client secret"
+            app:endIconMode="password_toggle">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/settings_client_secret"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/VolvoTextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Indirizzo di ritorno (redirect URI)">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/settings_redirect_uri"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/VolvoLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Modalità di login" />
+
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/settings_login_browser"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Browser (consigliato)" />
+
+            <RadioButton
+                android:id="@+id/settings_login_webview"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Finestra interna (WebView)" />
+        </RadioGroup>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_login"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="Accedi con Volvo ID"
+            android:textColor="@android:color/white"
+            app:backgroundTint="@color/colorAccent" />
+
+        <TextView
+            style="@style/VolvoSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Nella pagina Volvo spunta «Ricordami»: senza, l'accesso dura al massimo 12 ore." />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_test"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:text="Prova connessione"
+            android:textColor="@color/colorAccent" />
+
+        <TextView
+            android:id="@+id/settings_test_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/volvo_text_primary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_logout"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="48dp"
+            android:text="Esci da Volvo ID"
+            android:textColor="@color/volvo_error" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/colorDivider" />
+
+        <TextView
+            android:id="@+id/settings_status_login"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/volvo_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/settings_status_expiry"
+            style="@style/VolvoSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/settings_status_calls"
+            style="@style/VolvoSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/settings_status_version"
+            style="@style/VolvoSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/colorDivider" />
+
+        <TextView
+            android:id="@+id/settings_advanced_toggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="Avanzate ▾"
+            android:textColor="@color/volvo_text_primary"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/settings_advanced"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/VolvoTextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Scope (separati da spazi)">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/settings_scopes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:minLines="3"
+                    android:textSize="12sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/VolvoTextInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="VIN (vuoto = scelta automatica)">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/settings_vin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settings_pick_vehicle"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Scegli tra le auto collegate"
+                android:textColor="@color/colorAccent" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/settings_background"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="Aggiorna in background"
+                android:textColor="@color/volvo_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/VolvoSecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ogni 30 minuti circa, anche con la home chiusa. Usa più chiamate API e un po' di batteria." />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

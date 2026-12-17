@@ -9,6 +9,33 @@
     android:paddingTop="@dimen/standard_padding">
 
     <LinearLayout
+        android:id="@+id/customization_volvo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:foreground="?android:selectableItemBackground">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/system_icon_size"
+            android:layout_height="@dimen/system_icon_size"
+            android:layout_gravity="center_vertical"
+            android:layout_margin="16dp"
+            app:srcCompat="@drawable/ic_volvo_car"
+            app:tint="@color/colorIconsBrightBackground" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/volvo_settings"
+            android:textAppearance="@style/Base.TextAppearance.AppCompat.Subhead"
+            android:textColor="@color/colorTextBrightBackground" />
+
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/customization_default_launcher"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

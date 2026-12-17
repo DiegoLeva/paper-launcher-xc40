@@ -44,6 +44,11 @@ android {
         // App personale, non va sul Play Store: targetSdk 34 è voluto.
         disable 'ExpiredTargetSdkVersion', 'OldTargetApi'
     }
+
+    testOptions {
+        // Robolectric legge layout e drawable veri.
+        unitTests.includeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -61,10 +66,13 @@ dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.work:work-runtime-ktx:2.9.1'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0'
     // org.json di Android non funziona nei test JVM: serve l'implementazione vera.
     testImplementation 'org.json:json:20240303'
+    // Rendering del riquadro in PNG (grafica nativa di Robolectric), senza telefono.
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }
