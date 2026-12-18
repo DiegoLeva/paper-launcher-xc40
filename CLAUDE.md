@@ -129,6 +129,8 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - [x] Widget (18/12/2026): 3 stili e 4 colori scelti nell'app. Provato sul telefono: caratteri
   scaricati, widget in Paper Launcher (misura 252x349 dp), tocco in stato «Collega la tua Volvo» =
   account. Da provare dopo il login: zone di intestazione, posizione e comandi.
+- [x] Portale Volvo (18/12/2026): app pubblicata da Diego, chiavi inserite sul telefono, login con
+  Volvo ID e prova connessione riusciti. Il campo Business purpose ha un limite di 256 caratteri.
 - [x] Correzioni del 19/12/2026: `/commands` passa da DAILY a SLOW (30 min) e si riscarica con
   l'aggiornamento manuale, dopo ogni comando motore (anche rifiutato) e all'apertura del pannello
   del widget, perché Volvo cambia l'elenco con lo stato dell'auto (Avvia/Spegni motore).
