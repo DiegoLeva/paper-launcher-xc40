@@ -33,6 +33,24 @@
         <item name="android:paddingEnd">8dp</item>
     </style>
 
+    <!-- Schermate del widget: fondo scuro come la home di Diego. -->
+    <style name="VolvoWidgetScreen" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@color/volvo_widget_background</item>
+        <item name="android:statusBarColor">@color/volvo_widget_background</item>
+        <item name="android:navigationBarColor">@color/volvo_widget_background</item>
+        <item name="colorPrimary">#AB6242</item>
+        <item name="colorSecondary">#C73833</item>
+        <item name="colorAccent">#C73833</item>
+    </style>
+
+    <!-- Conferma dei comandi dal widget: pannello in basso sopra la home. -->
+    <style name="VolvoWidgetDialog" parent="VolvoWidgetScreen">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <style name="VolvoTextInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="boxStrokeColor">@color/colorAccent</item>
         <item name="hintTextColor">@color/colorAccent</item>

@@ -9,4 +9,5 @@
     <color name="volvo_ok">#0F9D58</color>
     <color name="volvo_warn">#F4B400</color>
     <color name="volvo_error">#DB4437</color>
+    <color name="volvo_widget_background">#191816</color>
 </resources>

@@ -162,15 +162,20 @@ object CardStateMapper {
         val electricKm = energy?.electricRange?.doubleValue ?: stats?.distanceToEmptyBattery?.value
 
         val battery = if (!thermalOnly && (pct != null || electricKm != null || details?.hasBattery == true)) {
+            val chargingText = charging(energy)
+            val timeText = pctTime?.let { "dato ${Formats.of(it, input.nowMillis, input.zone)}" }
             val lines = listOfNotNull(
                 electricKm?.let { "${Formats.integer(it)} km elettrici" },
-                charging(energy),
-                pctTime?.let { "dato ${Formats.of(it, input.nowMillis, input.zone)}" },
+                chargingText,
+                timeText,
             )
             BatteryUi(
                 percent = pct?.roundToInt()?.coerceIn(0, 100),
                 valueText = pct?.let { "${it.roundToInt()}%" } ?: "—",
                 lines = lines,
+                electricKm = electricKm?.let { Formats.integer(it) },
+                chargingText = chargingText,
+                timeText = timeText,
             )
         } else null
 
@@ -181,6 +186,8 @@ object CardStateMapper {
             FuelUi(
                 valueText = litres?.let { "${Formats.integer(it)} l" } ?: "—",
                 lines = listOfNotNull(tankKm?.let { "${Formats.integer(it)} km di autonomia" }),
+                litres = litres?.let { Formats.integer(it) },
+                rangeKm = tankKm?.let { Formats.integer(it) },
             )
         } else null
 

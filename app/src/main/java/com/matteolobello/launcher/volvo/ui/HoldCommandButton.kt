@@ -44,7 +44,7 @@ class HoldCommandButton @JvmOverloads constructor(
     private val label: TextView
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private val primaryColor = ContextCompat.getColor(context, R.color.volvo_text_primary)
+    private var primaryColor = ContextCompat.getColor(context, R.color.volvo_text_primary)
 
     private var state = State.IDLE
     private var baseLabel = ""
@@ -74,6 +74,16 @@ class HoldCommandButton @JvmOverloads constructor(
         isFocusable = true
         isLongClickable = true
         setBackgroundResource(R.drawable.bg_volvo_button)
+    }
+
+    /** Colori del widget (schermata di conferma): testo, anello, sfondo e carattere. */
+    fun applyPalette(text: Int, accent: Int, track: Int, background: android.graphics.drawable.Drawable?, typeface: android.graphics.Typeface?) {
+        primaryColor = text
+        ring.setColors(track, accent)
+        spinner.indeterminateTintList = ColorStateList.valueOf(accent)
+        background?.let { this.background = it }
+        typeface?.let { label.typeface = it }
+        if (state == State.IDLE) showIdle()
     }
 
     fun bind(@DrawableRes iconRes: Int, text: String, accessible: String) {
@@ -241,6 +251,12 @@ class RingView @JvmOverloads constructor(
         color = ContextCompat.getColor(context, R.color.colorAccent)
     }
     private val bounds = RectF()
+
+    fun setColors(trackColor: Int, arcColor: Int) {
+        track.color = trackColor
+        arc.color = arcColor
+        invalidate()
+    }
 
     var progress = 0f
         set(value) {

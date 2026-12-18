@@ -26,6 +26,8 @@ Termini d'uso e privacy: <https://diegoleva.github.io/paper-launcher-xc40/terms.
   gomme, luci, tagliando, liquidi, posizione dell'auto, contachilometri e consumi.
 - Comandi rapidi con pressione prolungata: blocca, sblocca, clima, lampeggio luci; nel menu
   «…» clacson, blocco con allarme ridotto e avvio motore (se l'auto li supporta).
+- Widget Volvo per qualsiasi home che accetta widget (anche Paper Launcher dal Play Store),
+  in tre stili a scelta e con i quattro colori del tema del launcher.
 
 ## Compilare
 
@@ -78,6 +80,18 @@ cifrate con una chiave dell'Android Keystore.
    passare le chiavi per chat o email.
 3. Tocca **Accedi con Volvo ID** e spunta **Ricordami**: senza, l'accesso dura al massimo
    12 ore invece di 180 giorni.
+
+## Widget nella home
+
+1. Apri **Widget Volvo** dal drawer: scegli lo stile (1 Manifesto, 2 Tessere, 3 Quadro
+   strumenti) e i colori di testo, accento, bordo e sfondo (codice #RRGGBB o temi rapidi), così
+   il widget segue il tema del launcher. L'anteprima mostra il risultato.
+2. Tocca **Aggiungi il widget alla home**, oppure dalla home: pressione lunga su uno spazio
+   vuoto → Widget → Paper XC40.
+3. Sul widget: tocca «VOLVO» per aggiornare, la posizione per Maps, un comando per aprire la
+   conferma (tieni premuto 700 ms; impronta per sblocco e avvio motore), il resto per tutti i
+   comandi. Bebas Neue e Oswald (licenza OFL) li scarica il telefono da Google Fonts tramite
+   Play Services al primo disegno; fino ad allora si usa il carattere stretto di sistema.
 
 ## Avvertenze sui comandi
 

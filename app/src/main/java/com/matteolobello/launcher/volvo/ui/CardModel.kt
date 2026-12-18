@@ -43,11 +43,18 @@ data class BatteryUi(
     val valueText: String,
     /** Righe sotto la barra: km elettrici, stato di ricarica, orario del dato. */
     val lines: List<String>,
+    // Le stesse informazioni separate, per il widget.
+    val electricKm: String? = null,
+    val chargingText: String? = null,
+    val timeText: String? = null,
 )
 
 data class FuelUi(
     val valueText: String,
     val lines: List<String>,
+    // Per il widget: litri e km di autonomia senza unità.
+    val litres: String? = null,
+    val rangeKm: String? = null,
 )
 
 enum class StatusKind { DOORS, WINDOWS, TYRES, LIGHTS, SERVICE, FLUIDS }

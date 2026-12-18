@@ -76,7 +76,11 @@ class VolvoModule private constructor(context: Context) {
 
         fun get(context: Context): VolvoModule =
             instance ?: synchronized(this) {
-                instance ?: VolvoModule(context).also { instance = it }
+                instance ?: VolvoModule(context).also {
+                    instance = it
+                    // Dopo l'assegnazione: il widget usa questo modulo, non ne crea un altro.
+                    com.matteolobello.launcher.volvo.widget.WidgetUpdater.attach(context.applicationContext, it)
+                }
             }
     }
 }

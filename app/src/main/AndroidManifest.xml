@@ -95,6 +95,43 @@
             android:exported="false"
             android:label="@string/volvo_settings"
             android:theme="@style/VolvoTheme" />
+
+        <!-- Widget per la home (anche per Paper Launcher dal Play Store). -->
+        <receiver
+            android:name=".volvo.widget.VolvoWidgetProvider"
+            android:exported="true"
+            android:label="@string/volvo_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/volvo_widget_info" />
+        </receiver>
+
+        <!-- Stile e colori del widget; icona nel drawer e configurazione dal launcher. -->
+        <activity
+            android:name=".volvo.widget.VolvoWidgetSettingsActivity"
+            android:exported="true"
+            android:label="@string/volvo_widget_settings"
+            android:taskAffinity="it.diegoleva.paperlauncher.widget"
+            android:theme="@style/VolvoWidgetScreen">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Conferma dei comandi toccati sul widget. -->
+        <activity
+            android:name=".volvo.widget.VolvoWidgetActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="it.diegoleva.paperlauncher.widget.action"
+            android:theme="@style/VolvoWidgetDialog" />
     </application>
 
 </manifest>

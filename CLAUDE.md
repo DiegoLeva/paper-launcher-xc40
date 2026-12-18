@@ -84,6 +84,27 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 - `VolvoCardRenderTest` (Robolectric, grafica nativa) disegna il riquadro nei vari stati in
   `app/build/volvo-card/*.png`: serve a controllare il layout senza telefono.
 
+## Widget (`volvo/widget`)
+
+- Per la home di Diego (Paper Launcher 1.19 dal Play Store, `com.paperlauncher`, host di widget).
+- `WidgetContentMapper` (Kotlin puro): da `CardInput` a `WidgetContent` in maiuscolo, orari
+  assoluti («AGG. 08:30») perché il widget non si ridisegna ogni minuto.
+- `WidgetRenderer`: disegna su bitmap i tre stili della tela delle proposte (1 Manifesto,
+  2 Tessere, 3 Quadro strumenti), larghezza di riferimento 384dp. Se manca altezza spariscono
+  dettagli, barra batteria, stati OK, posizione, stati; poi rimpicciolisce (minimo 0,55).
+  Icone a tratto da path SVG (`WidgetIcons`, `PathParser`).
+- `WidgetFonts`: Bebas Neue e Oswald via `FontsContract` (provider di Play Services), copiati
+  in `filesDir/widget_fonts`; ripiego `sans-serif-condensed`. Nessun font nel repository.
+- `VolvoWidgetProvider` + `WidgetUpdater`: RemoteViews con immagine e zone trasparenti; le
+  altezze delle zone si impostano con `setViewLayoutHeight` (API 31+), `hit_body` assorbe le
+  differenze. Sotto Android 12 un tocco apre il menu. Bitmap entro 12 MB. Si ridisegna sui
+  flow del repository (agganciati in `VolvoModule.get`), niente `updatePeriodMillis`.
+- `VolvoWidgetActionActivity`: conferma dei comandi (tieni premuto, BiometricPrompt).
+- `VolvoWidgetSettingsActivity` («Widget Volvo» nel drawer, anche configure/reconfigure): stile,
+  temi rapidi, 4 colori hex, aggiornamento ogni 30 min, `requestPinAppWidget`. Prefs normali.
+- `WidgetRenderTest` salva i PNG in `app/build/volvo-widget/`; `anteprima_selettore.png` è
+  copiata in `res/drawable-nodpi/volvo_widget_preview.png`.
+
 ## Stato delle fasi
 
 - [x] Fase 0: prerequisiti verificati (git, JDK 17, SDK 35, adb, gh).
@@ -103,4 +124,7 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
   personalizzazione con «Impostazioni Volvo», «Configura» apre le impostazioni. Le impostazioni
   hanno FLAG_SECURE: per controllarle si usa `uiautomator dump`, non `screencap`.
   La home predefinita di Diego è ancora il Paper Launcher originale (`com.paperlauncher`).
+- [x] Widget (18/12/2026): 3 stili e 4 colori scelti nell'app. 102 test JVM verdi, lint senza
+  errori, APK release compilato. Da provare sul telefono: aggiunta alla home di Paper Launcher,
+  misure riportate dal launcher, zone toccabili, download dei caratteri.
 - [ ] Fase 6: verifica finale.
