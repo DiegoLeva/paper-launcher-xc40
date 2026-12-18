@@ -110,6 +110,8 @@ class WidgetRenderTest {
             render("${style.number}_esempio_364x380", sample, a, 364, 380)
             render("${style.number}_esempio_364x250", sample, a, 364, 250)
             render("${style.number}_esempio_270x400", sample, a, 270, 400)
+            // Riquadro 3x3 di Paper Launcher sul telefono di Diego.
+            render("${style.number}_esempio_190x256", sample, a, 190, 256)
         }
     }
 
@@ -121,6 +123,7 @@ class WidgetRenderTest {
             val a = WidgetAppearance(style)
             render("${style.number}_prova_364x470", data, a, 364, 470)
             render("${style.number}_messaggio_364x300", message, a, 364, 300)
+            render("${style.number}_messaggio_190x256", message, a, 190, 256)
         }
     }
 

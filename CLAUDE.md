@@ -86,7 +86,9 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
 
 ## Widget (`volvo/widget`)
 
-- Per la home di Diego (Paper Launcher 1.19 dal Play Store, `com.paperlauncher`, host di widget).
+- Per la home di Diego (Paper Launcher 1.20 dal Play Store, `com.paperlauncher`): i widget stanno in
+  un riquadro «WIDGET APP» che ha già il suo bordo, quindi gli stili 1 e 3 non hanno cornice esterna.
+  Paper Launcher non supporta `requestPinAppWidget`: il widget si aggiunge dalla home.
 - `WidgetContentMapper` (Kotlin puro): da `CardInput` a `WidgetContent` in maiuscolo, orari
   assoluti («AGG. 08:30») perché il widget non si ridisegna ogni minuto.
 - `WidgetRenderer`: disegna su bitmap i tre stili della tela delle proposte (1 Manifesto,
@@ -124,7 +126,7 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
   personalizzazione con «Impostazioni Volvo», «Configura» apre le impostazioni. Le impostazioni
   hanno FLAG_SECURE: per controllarle si usa `uiautomator dump`, non `screencap`.
   La home predefinita di Diego è ancora il Paper Launcher originale (`com.paperlauncher`).
-- [x] Widget (18/12/2026): 3 stili e 4 colori scelti nell'app. 102 test JVM verdi, lint senza
-  errori, APK release compilato. Da provare sul telefono: aggiunta alla home di Paper Launcher,
-  misure riportate dal launcher, zone toccabili, download dei caratteri.
+- [x] Widget (18/12/2026): 3 stili e 4 colori scelti nell'app. Provato sul telefono: caratteri
+  scaricati, widget in Paper Launcher (misura 252x349 dp), tocco in stato «Collega la tua Volvo» =
+  account. Da provare dopo il login: zone di intestazione, posizione e comandi.
 - [ ] Fase 6: verifica finale.

@@ -86,8 +86,9 @@ cifrate con una chiave dell'Android Keystore.
 1. Apri **Widget Volvo** dal drawer: scegli lo stile (1 Manifesto, 2 Tessere, 3 Quadro
    strumenti) e i colori di testo, accento, bordo e sfondo (codice #RRGGBB o temi rapidi), così
    il widget segue il tema del launcher. L'anteprima mostra il risultato.
-2. Tocca **Aggiungi il widget alla home**, oppure dalla home: pressione lunga su uno spazio
-   vuoto → Widget → Paper XC40.
+2. Aggiungi dalla home un widget e scegli **Volvo** di Paper XC40 (in Paper Launcher diventa un
+   riquadro «WIDGET APP», che ha già il suo bordo). Con i launcher che lo permettono basta il
+   pulsante **Aggiungi il widget alla home**.
 3. Sul widget: tocca «VOLVO» per aggiornare, la posizione per Maps, un comando per aprire la
    conferma (tieni premuto 700 ms; impronta per sblocco e avvio motore), il resto per tutti i
    comandi. Bebas Neue e Oswald (licenza OFL) li scarica il telefono da Google Fonts tramite

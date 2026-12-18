@@ -81,6 +81,15 @@ class VolvoWidgetSettingsActivity : AppCompatActivity() {
             previewNote.text = if (usable) "ANTEPRIMA CON I DATI DELLA TUA AUTO" else "ANTEPRIMA CON DATI DI ESEMPIO"
             renderPreview()
         }
+        // I caratteri arrivano anche senza widget nella home: una volta salvati si ridisegna tutto.
+        if (!fonts.complete) {
+            lifecycleScope.launch {
+                if (WidgetFonts.downloadMissing(applicationContext)) {
+                    WidgetUpdater.requestUpdate(applicationContext)
+                    recreate()
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -160,7 +169,8 @@ class VolvoWidgetSettingsActivity : AppCompatActivity() {
                 manager.requestPinAppWidget(ComponentName(this, VolvoWidgetProvider::class.java), null, null)
             })
         }
-        col.addView(label("Oppure dalla home: tieni premuto su uno spazio vuoto, poi Widget e «Paper XC40».", 12f, chrome.muted, fonts.regular, 0.02f))
+        val how = "aggiungi un widget dalla home e scegli «Volvo» di Paper XC40."
+        col.addView(label(if (manager.isRequestPinAppWidgetSupported) "Oppure $how" else how.replaceFirstChar { it.uppercase() }, 12f, chrome.muted, fonts.regular, 0.02f))
         col.addView(link("ACCOUNT VOLVO E CHIAVI") { startActivity(Intent(this, VolvoSettingsActivity::class.java)) })
 
         refreshSelection()

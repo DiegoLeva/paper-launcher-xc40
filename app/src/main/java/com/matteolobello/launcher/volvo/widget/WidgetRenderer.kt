@@ -153,9 +153,10 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
 
     // --- stile 1: Manifesto ---
 
+    // Niente cornice esterna: il riquadro di Paper Launcher ha già il suo bordo.
     private fun manifesto(ink: Ink, c: WidgetContent, w: Float, h: Float, hits: HitCollector): Plan {
-        val s = ink.dp(1.5f)
-        val pad = ink.dp(18f)
+        val s = 0f
+        val pad = ink.dp(10f)
         val left = s + pad
         val right = w - s - pad
         val cw = right - left
@@ -180,7 +181,7 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
             }
             if (c.commands.isNotEmpty()) blocks += commandGridManifesto(ink, c, left, cw, hits)
         }
-        return Plan(s + pad, h - s - pad, blocks) { ink.frame(RectF(0f, 0f, w, h)) }
+        return Plan(s + pad, h - s - pad, blocks)
     }
 
     private fun headerManifesto(
@@ -215,12 +216,15 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
 
     /** «XC40 · AGG. 08:30» con l'icona di aggiornamento, allineata a destra. */
     private fun updatedLine(ink: Ink, c: WidgetContent, p: TextPaint, right: Float, top: Float, row: Float, room: Float) {
-        val text = listOfNotNull(c.model, c.updatedText).joinToString(" · ")
         val iconSize = 13f
         ink.icon(WidgetIcon.REFRESH, right - ink.dp(iconSize / 2f), top + row / 2f, iconSize, p.color, 2f)
-        if (text.isEmpty()) return
         val paint = if (c.updatedStale) TextPaint(p).apply { color = ink.palette.accent } else p
-        val label = ink.ellipsize(text, paint, room - ink.dp(iconSize + 6f))
+        val space = room - ink.dp(iconSize + 6f)
+        // Se manca spazio si toglie il modello, non l'ora dell'aggiornamento.
+        val full = listOfNotNull(c.model, c.updatedText).joinToString(" · ")
+        val text = if (paint.measureText(full) > space && c.updatedText != null) c.updatedText else full
+        if (text.isEmpty()) return
+        val label = ink.ellipsize(text, paint, space)
         ink.text(label, paint, right - ink.dp(iconSize + 6f), top, row, Paint.Align.RIGHT)
     }
 
@@ -456,10 +460,10 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
     // --- stile 3: Quadro strumenti ---
 
     private fun strumenti(ink: Ink, c: WidgetContent, w: Float, h: Float, hits: HitCollector): Plan {
-        val s = ink.dp(1.5f)
-        val padTop = ink.dp(22f)
-        val padH = ink.dp(20f)
-        val padBottom = ink.dp(16f)
+        val s = 0f
+        val padTop = ink.dp(12f)
+        val padH = ink.dp(10f)
+        val padBottom = ink.dp(10f)
         val left = s + padH
         val right = w - s - padH
         val cw = right - left
@@ -492,7 +496,7 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
         val notice = c.notice
         if (notice != null) {
             blocks += messageBlock(ink, c, notice, left, cw, ink.dp(20f), hits)
-            return Plan(s + padTop, h - s - padBottom, blocks) { ink.frame(RectF(0f, 0f, w, h)) }
+            return Plan(s + padTop, h - s - padBottom, blocks)
         }
 
         alertBlock(ink, c, left, cw, ink.dp(12f), center = true)?.let { blocks += it }
@@ -543,7 +547,7 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
                 }
             }
         }
-        return Plan(s + padTop, h - s - padBottom, blocks) { ink.frame(RectF(0f, 0f, w, h)) }
+        return Plan(s + padTop, h - s - padBottom, blocks)
     }
 
     private fun row(
@@ -653,8 +657,11 @@ class WidgetRenderer(private val fonts: WidgetFonts.Faces) {
         return h
     }
 
-    private fun messageBlock(ink: Ink, c: WidgetContent, notice: WidgetNotice, left: Float, cw: Float, gap: Float, hits: HitCollector): Block =
-        Block(messageHeight(ink, notice, cw), gap) { top, _ -> drawMessage(ink, c, notice, left, cw, top, hits) }
+    /** Il messaggio prende lo spazio sotto l'intestazione e ci sta al centro. */
+    private fun messageBlock(ink: Ink, c: WidgetContent, notice: WidgetNotice, left: Float, cw: Float, gap: Float, hits: HitCollector): Block {
+        val inner = messageHeight(ink, notice, cw)
+        return Block(inner, gap, grow = 1f) { top, height -> drawMessage(ink, c, notice, left, cw, top + (height - inner) / 2f, hits) }
+    }
 
     private fun drawMessage(ink: Ink, c: WidgetContent, notice: WidgetNotice, left: Float, cw: Float, top: Float, hits: HitCollector) {
         val color = if (notice.level == Level.WARN || notice.level == Level.ERROR) ink.palette.accent else ink.palette.text
