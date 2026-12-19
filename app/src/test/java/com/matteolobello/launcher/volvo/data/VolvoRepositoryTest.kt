@@ -184,7 +184,7 @@ class VolvoRepositoryTest {
         assertTrue(paths.toString(), paths.isEmpty())
 
         repo.refresh(RefreshTrigger.MANUAL)
-        assertEquals(9, paths.size)
+        assertEquals(10, paths.size) // dati veloci + elenco comandi
         assertTrue(paths.none { it.contains("/tyres") || it.endsWith("/{vin}") })
 
         paths.clear()
@@ -196,7 +196,7 @@ class VolvoRepositoryTest {
         paths.clear()
         clock.advance(Tier.SLOW.maxAgeMillis)
         repo.refresh(RefreshTrigger.AUTO)
-        assertEquals(14, paths.size)
+        assertEquals(15, paths.size)
     }
 
     @Test

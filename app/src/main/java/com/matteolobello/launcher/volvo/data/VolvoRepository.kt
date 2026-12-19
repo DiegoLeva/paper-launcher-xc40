@@ -202,7 +202,12 @@ class VolvoRepository(
         val outcome = InvokeStatusMapper.outcome(status)
         val readyUntil = if (command == VolvoCommand.UNLOCK) epochMillis(data.opt("readyToUnlockUntil")) else null
 
-        if (outcome != CommandOutcome.FAILED) onCommandAccepted(command)
+        if (outcome != CommandOutcome.FAILED) {
+            onCommandAccepted(command)
+        } else if (command == VolvoCommand.ENGINE_START || command == VolvoCommand.ENGINE_STOP) {
+            // Rifiutato: di solito l'elenco o lo stato del motore erano vecchi. Li riallinea subito.
+            scheduleFollowUp(ENGINE_ENDPOINTS, 1_000L)
+        }
 
         return CommandResult(
             command = command,
@@ -225,7 +230,7 @@ class VolvoRepository(
             VolvoCommand.LOCK, VolvoCommand.LOCK_REDUCED_GUARD, VolvoCommand.UNLOCK ->
                 scheduleFollowUp(setOf(Endpoint.DOORS), 10_000L, 30_000L)
             VolvoCommand.ENGINE_START, VolvoCommand.ENGINE_STOP ->
-                scheduleFollowUp(setOf(Endpoint.ENGINE_STATUS), 20_000L, 60_000L)
+                scheduleFollowUp(ENGINE_ENDPOINTS, 20_000L, 60_000L)
             VolvoCommand.CLIMATIZATION_START -> prefs.put(KEY_CLIMATE_STARTED, clock().toString())
             VolvoCommand.CLIMATIZATION_STOP -> prefs.remove(KEY_CLIMATE_STARTED)
             else -> Unit
@@ -283,7 +288,8 @@ class VolvoRepository(
         return Endpoint.entries.filter { endpoint ->
             if (endpoint == Endpoint.ENERGY_STATE && !energySupported) return@filter false
             val entry = snap.sections[endpoint] ?: return@filter true
-            val manualFast = trigger == RefreshTrigger.MANUAL && endpoint.tier == Tier.FAST
+            val manualFast = trigger == RefreshTrigger.MANUAL &&
+                (endpoint.tier == Tier.FAST || endpoint == Endpoint.COMMANDS)
             when (entry.status) {
                 SectionStatus.UNSUPPORTED, SectionStatus.FORBIDDEN ->
                     now - entry.lastAttemptMillis >= Tier.DAILY.maxAgeMillis
@@ -347,5 +353,6 @@ class VolvoRepository(
         const val ERROR_RETRY_MILLIS = 60_000L
         const val CLIMATE_DISPLAY_MILLIS = 30 * 60 * 1000L
         private const val KEY_CLIMATE_STARTED = "climate_started_at"
+        private val ENGINE_ENDPOINTS = setOf(Endpoint.ENGINE_STATUS, Endpoint.COMMANDS)
     }
 }

@@ -478,7 +478,11 @@ object CardStateMapper {
     // --- comandi ---
 
     private fun commands(input: CardInput): CommandsUi {
-        val available = input.snapshot.commandNames.orEmpty().mapNotNull { VolvoCommand.fromListName(it) }.toSet()
+        val engine = input.snapshot.engineStatus?.value?.uppercase()
+        val available = input.snapshot.commandNames.orEmpty()
+            .mapNotNull { VolvoCommand.fromListName(it) }
+            .filterNot { (it == VolvoCommand.ENGINE_STOP && engine == "STOPPED") || (it == VolvoCommand.ENGINE_START && engine == "RUNNING") }
+            .toSet()
         val climateActive = input.climateStartedAtMillis != null
         val primary = buildList {
             if (VolvoCommand.LOCK in available) add(VolvoCommand.LOCK)
