@@ -1,20 +1,18 @@
 package com.matteolobello.launcher.volvo.ui
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.view.View
+import android.text.InputType
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.CompoundButton
-import android.widget.EditText
-import android.widget.RadioButton
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.matteolobello.launcher.BuildConfig
-import com.matteolobello.launcher.R
 import com.matteolobello.launcher.volvo.VolvoConstants
 import com.matteolobello.launcher.volvo.VolvoModule
 import com.matteolobello.launcher.volvo.api.ApiException
@@ -24,82 +22,79 @@ import com.matteolobello.launcher.volvo.auth.LoginFlow
 import com.matteolobello.launcher.volvo.auth.TokenSet
 import com.matteolobello.launcher.volvo.data.LoginMode
 import com.matteolobello.launcher.volvo.data.VolvoConfig
+import com.matteolobello.launcher.volvo.widget.VolvoWidgetSettingsActivity
+import com.matteolobello.launcher.volvo.widget.WidgetFonts
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 
 /**
- * Configurazione Volvo: API key, client ID e secret (salvati cifrati), login, prova di
- * connessione, uscita, stato dell'accesso e sezione «Avanzate».
+ * «Account Volvo»: chiavi del portale (salvate cifrate), accesso con Volvo ID, prova di
+ * connessione, aggiornamento automatico, uscita e sezione «Avanzate». Dopo il login l'app torna
+ * qui con l'esito, non alla home del fork. Grafica in [AccountScreen].
  */
 class VolvoSettingsActivity : AppCompatActivity() {
 
     private lateinit var module: VolvoModule
-
-    private lateinit var apiKey: EditText
-    private lateinit var clientId: EditText
-    private lateinit var clientSecret: EditText
-    private lateinit var redirectUri: EditText
-    private lateinit var loginBrowser: RadioButton
-    private lateinit var loginWebView: RadioButton
-    private lateinit var loginButton: Button
-    private lateinit var testButton: Button
-    private lateinit var testResult: TextView
-    private lateinit var logoutButton: Button
-    private lateinit var statusLogin: TextView
-    private lateinit var statusExpiry: TextView
-    private lateinit var statusCalls: TextView
-    private lateinit var statusVersion: TextView
-    private lateinit var advancedToggle: TextView
-    private lateinit var advanced: View
-    private lateinit var scopes: EditText
-    private lateinit var vin: EditText
-    private lateinit var pickVehicle: Button
-    private lateinit var background: CompoundButton
+    private lateinit var ui: AccountScreen
 
     /** Il VIN si salva solo se è stato toccato: altrimenti resta quello trovato in automatico. */
     private var vinEdited = false
     private var filling = false
+    private var loginMode = LoginMode.BROWSER
+    private var secretVisible = false
+    private var testing = false
+
+    /** Esito dell'ultimo login, mostrato nel pannello finché non arrivano i dati dell'auto. */
+    private var loginResult: LoginResult? = null
+
+    private class LoginResult(val ok: Boolean, val message: String)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Niente screenshot né anteprima nelle app recenti: la schermata mostra le credenziali.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        setContentView(R.layout.activity_volvo_settings)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = "Impostazioni Volvo"
-
         module = VolvoModule.get(this)
-        apiKey = findViewById(R.id.settings_api_key)
-        clientId = findViewById(R.id.settings_client_id)
-        clientSecret = findViewById(R.id.settings_client_secret)
-        redirectUri = findViewById(R.id.settings_redirect_uri)
-        loginBrowser = findViewById(R.id.settings_login_browser)
-        loginWebView = findViewById(R.id.settings_login_webview)
-        loginButton = findViewById(R.id.settings_login)
-        testButton = findViewById(R.id.settings_test)
-        testResult = findViewById(R.id.settings_test_result)
-        logoutButton = findViewById(R.id.settings_logout)
-        statusLogin = findViewById(R.id.settings_status_login)
-        statusExpiry = findViewById(R.id.settings_status_expiry)
-        statusCalls = findViewById(R.id.settings_status_calls)
-        statusVersion = findViewById(R.id.settings_status_version)
-        advancedToggle = findViewById(R.id.settings_advanced_toggle)
-        advanced = findViewById(R.id.settings_advanced)
-        scopes = findViewById(R.id.settings_scopes)
-        vin = findViewById(R.id.settings_vin)
-        pickVehicle = findViewById(R.id.settings_pick_vehicle)
-        background = findViewById(R.id.settings_background)
+        ui = AccountScreen(this, WidgetFonts.get(this))
+        setContentView(ui.root)
 
         fill(module.configStore.load())
+        readLoginResult(intent)
 
-        vin.doAfterTextChanged { if (!filling) vinEdited = true }
-        loginButton.setOnClickListener { login() }
-        testButton.setOnClickListener { testConnection() }
-        logoutButton.setOnClickListener { confirmLogout() }
-        pickVehicle.setOnClickListener { pickVehicle() }
-        advancedToggle.setOnClickListener { toggleAdvanced() }
-        background.setOnCheckedChangeListener { _, _ -> if (!filling) save() }
+        ui.vin.doAfterTextChanged { if (!filling) vinEdited = true }
+        ui.closeButton.setOnClickListener { finish() }
+        ui.loginButton.setOnClickListener { login() }
+        ui.testButton.setOnClickListener { testConnection() }
+        ui.clickable(ui.widgetLink).setOnClickListener { openWidget() }
+        ui.clickable(ui.logout).setOnClickListener { confirmLogout() }
+        ui.clickable(ui.pickVehicle).setOnClickListener { pickVehicle() }
+        ui.advancedToggle.setOnClickListener { ui.setAdvancedVisible(ui.advanced.visibility != android.view.View.VISIBLE) }
+        ui.secretToggle.setOnClickListener {
+            secretVisible = !secretVisible
+            ui.setSecretVisible(secretVisible)
+        }
+        ui.modeBrowser.setOnClickListener { setMode(LoginMode.BROWSER) }
+        ui.modeWebView.setOnClickListener { setMode(LoginMode.WEBVIEW) }
+        ui.background.setOnCheckedChangeListener { _, _ -> if (!filling) save() }
+
+        // Dati dell'auto e aggiornamento in corso: il pannello segue il repository.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                module.repository.snapshot.combine(module.repository.refreshing) { _, _ -> Unit }
+                    .collect { updateStatus() }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // La configurazione è già salvata (onPause): si rilegge, poi si mostra l'esito.
+        fill(module.configStore.load())
+        readLoginResult(intent)
+        ui.setTestResult("", warn = false)
+        ui.root.post { ui.root.smoothScrollTo(0, 0) }
     }
 
     override fun onResume() {
@@ -113,36 +108,45 @@ class VolvoSettingsActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        finish()
-        return true
+    private fun readLoginResult(intent: Intent?) {
+        val message = intent?.getStringExtra(EXTRA_LOGIN_MESSAGE) ?: return
+        loginResult = LoginResult(intent.getBooleanExtra(EXTRA_LOGIN_OK, false), message)
+        intent.removeExtra(EXTRA_LOGIN_MESSAGE)
     }
 
     private fun fill(config: VolvoConfig) {
         filling = true
-        apiKey.setText(config.apiKey)
-        clientId.setText(config.clientId)
-        clientSecret.setText(config.clientSecret)
-        redirectUri.setText(config.redirectUri)
-        loginBrowser.isChecked = config.loginMode == LoginMode.BROWSER
-        loginWebView.isChecked = config.loginMode == LoginMode.WEBVIEW
-        scopes.setText(config.scopes)
-        vin.setText(config.vin.orEmpty())
-        background.isChecked = config.backgroundRefresh
+        ui.apiKey.setText(config.apiKey)
+        ui.clientId.setText(config.clientId)
+        ui.clientSecret.setText(config.clientSecret)
+        ui.setSecretVisible(secretVisible)
+        ui.redirectUri.setText(config.redirectUri)
+        ui.scopes.setText(config.scopes)
+        ui.vin.setText(config.vin.orEmpty())
+        ui.vin.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        ui.background.isChecked = config.backgroundRefresh
+        loginMode = config.loginMode
+        ui.setLoginMode(loginMode == LoginMode.WEBVIEW)
         filling = false
         vinEdited = false
     }
 
+    private fun setMode(mode: LoginMode) {
+        loginMode = mode
+        ui.setLoginMode(mode == LoginMode.WEBVIEW)
+        save()
+    }
+
     private fun formConfig(current: VolvoConfig): VolvoConfig = VolvoConfig(
-        apiKey = apiKey.text.toString().trim(),
-        clientId = clientId.text.toString().trim(),
-        clientSecret = clientSecret.text.toString().trim(),
-        redirectUri = redirectUri.text.toString().trim().ifEmpty { VolvoConstants.DEFAULT_REDIRECT_URI },
-        scopes = scopes.text.toString().trim().replace(Regex("\\s+"), " ")
+        apiKey = ui.apiKey.text.toString().trim(),
+        clientId = ui.clientId.text.toString().trim(),
+        clientSecret = ui.clientSecret.text.toString().trim(),
+        redirectUri = ui.redirectUri.text.toString().trim().ifEmpty { VolvoConstants.DEFAULT_REDIRECT_URI },
+        scopes = ui.scopes.text.toString().trim().replace(Regex("\\s+"), " ")
             .ifEmpty { VolvoConstants.DEFAULT_SCOPE_STRING },
-        vin = if (vinEdited) vin.text.toString().trim().ifEmpty { null } else current.vin,
-        loginMode = if (loginWebView.isChecked) LoginMode.WEBVIEW else LoginMode.BROWSER,
-        backgroundRefresh = background.isChecked,
+        vin = if (vinEdited) ui.vin.text.toString().trim().ifEmpty { null } else current.vin,
+        loginMode = loginMode,
+        backgroundRefresh = ui.background.isChecked,
     )
 
     /** Salva se qualcosa è cambiato. Restituisce la configurazione in vigore. */
@@ -162,37 +166,56 @@ class VolvoSettingsActivity : AppCompatActivity() {
     private fun login() {
         val config = save()
         if (!config.isComplete) {
-            Toast.makeText(this, "Compila VCC API key, client ID e client secret", Toast.LENGTH_LONG).show()
+            ui.setTestResult("MANCANO DELLE CHIAVI: compila VCC API key, client ID e client secret qui sotto.", warn = true)
             return
         }
+        loginResult = null
         LoginFlow.start(this)
+    }
+
+    private fun openWidget() {
+        save()
+        // Se «Widget Volvo» è già sotto (aperto dal widget) ci si torna, altrimenti si apre.
+        startActivity(
+            VolvoWidgetSettingsActivity.intent(this)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
+        finish()
     }
 
     private fun testConnection() {
         save()
         if (module.auth.state.value !is AuthState.LoggedIn) {
-            testResult.text = "Prima accedi con Volvo ID"
+            ui.setTestResult("Prima accedi con Volvo ID.", warn = true)
             return
         }
-        testButton.isEnabled = false
-        testResult.text = "Prova in corso…"
+        testing = true
+        ui.testButton.isEnabled = false
+        ui.setTestResult("PROVA IN CORSO…", warn = false)
+        updateStatus()
         lifecycleScope.launch {
+            var warn = false
             val text = try {
                 val n = module.repository.testConnection()
-                "Connessione riuscita: " + if (n == 1) "1 auto trovata" else "$n auto trovate"
+                "CONNESSIONE OK · " + if (n == 1) "1 AUTO TROVATA" else "$n AUTO TROVATE"
             } catch (e: CancellationException) {
                 throw e
             } catch (e: AuthException) {
+                warn = true
                 "Volvo ID: ${e.message}"
             } catch (e: ApiException.Unauthorized) {
-                "Non autorizzato: controlla la VCC API key"
+                warn = true
+                "Non autorizzato: controlla la VCC API key."
             } catch (e: ApiException.Forbidden) {
+                warn = true
                 "Accesso negato: ${e.message}"
             } catch (e: ApiException) {
+                warn = true
                 e.message ?: "Errore"
             }
-            testResult.text = text
-            testButton.isEnabled = true
+            testing = false
+            ui.setTestResult(text, warn)
+            ui.testButton.isEnabled = true
             updateStatus()
         }
     }
@@ -203,7 +226,7 @@ class VolvoSettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Prima accedi con Volvo ID", Toast.LENGTH_SHORT).show()
             return
         }
-        pickVehicle.isEnabled = false
+        ui.clickable(ui.pickVehicle).isEnabled = false
         lifecycleScope.launch {
             val vins = try {
                 module.repository.discoverVehicles()
@@ -213,7 +236,7 @@ class VolvoSettingsActivity : AppCompatActivity() {
                 Toast.makeText(this@VolvoSettingsActivity, e.message ?: "Errore", Toast.LENGTH_LONG).show()
                 null
             }
-            pickVehicle.isEnabled = true
+            ui.clickable(ui.pickVehicle).isEnabled = true
             if (vins == null) return@launch
             if (vins.isEmpty()) {
                 Toast.makeText(this@VolvoSettingsActivity, "Nessuna auto collegata a questo Volvo ID", Toast.LENGTH_LONG).show()
@@ -225,9 +248,10 @@ class VolvoSettingsActivity : AppCompatActivity() {
                     val chosen = vins[which]
                     module.repository.selectVehicle(chosen)
                     filling = true
-                    vin.setText(chosen)
+                    ui.vin.setText(chosen)
                     filling = false
                     vinEdited = false
+                    updateStatus()
                 }
                 .setNegativeButton("Annulla", null)
                 .show()
@@ -237,60 +261,116 @@ class VolvoSettingsActivity : AppCompatActivity() {
     private fun confirmLogout() {
         AlertDialog.Builder(this)
             .setTitle("Uscire da Volvo ID?")
-            .setMessage("I dati dell'auto salvati sul telefono vengono cancellati. La configurazione resta.")
+            .setMessage("I dati dell'auto salvati sul telefono vengono cancellati. Le chiavi restano.")
             .setNegativeButton("Annulla", null)
             .setPositiveButton("Esci") { _, _ ->
                 LoginFlow.logout(this)
-                testResult.text = ""
+                loginResult = null
+                ui.setTestResult("", warn = false)
                 updateStatus()
             }
             .show()
     }
 
-    private fun toggleAdvanced() {
-        val show = advanced.visibility != View.VISIBLE
-        advanced.visibility = if (show) View.VISIBLE else View.GONE
-        advancedToggle.text = if (show) "Avanzate ▴" else "Avanzate ▾"
-    }
-
     private fun updateStatus() {
         val state = module.auth.state.value
         val tokens = module.auth.currentTokens()
-        statusLogin.text = when (state) {
-            AuthState.NotConfigured -> "Inserisci VCC API key, client ID e client secret"
-            AuthState.LoggedOut -> "Non collegato a Volvo ID"
-            AuthState.SessionExpired -> "Sessione scaduta: accedi di nuovo"
-            is AuthState.LoggedIn -> "Collegato a Volvo ID"
+        val repo = module.repository
+        val snapshot = repo.snapshot.value
+        val refreshing = repo.refreshing.value
+        val zone = ZoneId.systemDefault()
+        val now = System.currentTimeMillis()
+        val result = loginResult
+
+        when {
+            state == AuthState.NotConfigured -> ui.setStatus(
+                AccountScreen.Led.OFF, "CHIAVI DA INSERIRE",
+                "Inserisci VCC API key, client ID e client secret del portale Volvo, poi accedi con Volvo ID.",
+            )
+            result != null && !result.ok -> ui.setStatus(AccountScreen.Led.WARN, "ACCESSO NON RIUSCITO", result.message)
+            state == AuthState.LoggedOut -> ui.setStatus(
+                AccountScreen.Led.OFF, "NON COLLEGATO",
+                "Chiavi salvate. Accedi con Volvo ID: al ritorno il widget si riempie con i dati dell'auto.",
+            )
+            state == AuthState.SessionExpired -> ui.setStatus(
+                AccountScreen.Led.WARN, "SESSIONE SCADUTA",
+                "Volvo ID ha chiuso l'accesso. Accedi di nuovo, spuntando «Ricordami».",
+            )
+            result != null && refreshing -> ui.setStatus(
+                AccountScreen.Led.OK, "ACCESSO EFFETTUATO",
+                "${result.message}. Lettura dei dati dell'auto in corso…",
+            )
+            result != null -> ui.setStatus(
+                AccountScreen.Led.OK, "ACCESSO EFFETTUATO",
+                if (snapshot.isEmpty) "${result.message}. Nessun dato ancora: prova la connessione qui sotto."
+                else "${result.message}. Dati dell'auto letti: il widget è aggiornato.",
+            )
+            tokens?.isRememberMeMissing == true -> ui.setStatus(
+                AccountScreen.Led.WARN, "COLLEGATO · SENZA «RICORDAMI»",
+                "L'accesso dura al massimo 12 ore. Accedi di nuovo spuntando «Ricordami».",
+            )
+            else -> ui.setStatus(
+                AccountScreen.Led.OK, "COLLEGATO A VOLVO ID",
+                if (refreshing) "Aggiornamento dei dati in corso…" else "Tutto pronto. Il widget legge l'auto da qui.",
+            )
         }
-        statusExpiry.text = expiryText(tokens)
-        statusExpiry.visibility = if (statusExpiry.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        ui.setBusy(refreshing || testing)
+
+        ui.specLogin.text = when (state) {
+            AuthState.NotConfigured -> "CHIAVI MANCANTI"
+            AuthState.LoggedOut -> "NON COLLEGATO"
+            AuthState.SessionExpired -> "SCADUTO"
+            is AuthState.LoggedIn -> if (tokens?.isRememberMeMissing == true) "COLLEGATO · 12 H" else "COLLEGATO"
+        }
+        ui.specExpiry.text = expiryText(tokens, zone)
+        val details = snapshot.details
+        val vin = module.configStore.load().vin
+        ui.specVehicle.text = when {
+            details?.model != null -> listOfNotNull(details.model.uppercase(), details.modelYear?.toString()).joinToString(" · ") +
+                (vin?.let { " · …" + it.takeLast(4) } ?: "")
+            vin != null -> "VIN …" + vin.takeLast(4)
+            else -> "—"
+        }
+        ui.specUpdated.text = snapshot.lastFastUpdateMillis?.let { at ->
+            val day = if (Formats.date(at, zone) == Formats.date(now, zone)) "OGGI" else Formats.date(at, zone)
+            "$day ${Formats.time(at, zone)}"
+        } ?: if (refreshing) "IN CORSO…" else "—"
         val calls = module.callCounter.countToday()
-        statusCalls.text = "Chiamate API oggi: ${Formats.integer(calls.toDouble())} su 10.000" +
-            if (module.callCounter.isSoftLimitReached) " (aggiornamento automatico in pausa)" else ""
-        statusVersion.text = "Versione ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-        logoutButton.visibility = if (tokens != null || state == AuthState.SessionExpired) View.VISIBLE else View.GONE
-        loginButton.text = if (state is AuthState.LoggedIn) "Accedi di nuovo con Volvo ID" else "Accedi con Volvo ID"
+        ui.specCalls.text = "${Formats.integer(calls.toDouble())} / 10.000" +
+            if (module.callCounter.isSoftLimitReached) " · PAUSA" else ""
+        ui.version.text = "PAPER XC40 · V${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+
+        val loggedIn = state is AuthState.LoggedIn
+        ui.logout.visibility = if (tokens != null || state == AuthState.SessionExpired) android.view.View.VISIBLE else android.view.View.GONE
+        ui.loginButton.text = if (loggedIn) "ACCEDI DI NUOVO" else "ACCEDI CON VOLVO ID"
+        ui.testButton.visibility = if (loggedIn) android.view.View.VISIBLE else android.view.View.GONE
+        ui.widgetLink.visibility = if (loggedIn) android.view.View.VISIBLE else android.view.View.GONE
     }
 
-    private fun expiryText(tokens: TokenSet?): String {
-        tokens ?: return ""
-        val now = System.currentTimeMillis()
-        val zone = ZoneId.systemDefault()
+    private fun expiryText(tokens: TokenSet?, zone: ZoneId): String {
+        tokens ?: return "—"
         if (tokens.isRememberMeMissing) {
             val end = tokens.refreshExpiresAtMillis ?: (tokens.loginAtMillis + 12 * HOUR)
-            return "Senza «Ricordami» l'accesso scade presto (al più tardi il ${Formats.date(end, zone)} " +
-                "alle ${Formats.time(end, zone)}). Accedi di nuovo spuntando «Ricordami»."
+            return "${Formats.date(end, zone)} ${Formats.time(end, zone)}"
         }
         val absolute = tokens.loginAtMillis + MAX_SESSION_DAYS * DAY
         val end = listOfNotNull(tokens.refreshExpiresAtMillis, absolute).minOrNull() ?: absolute
-        val soon = if (tokens.isReloginSoon(now)) " Tra poco servirà un nuovo accesso." else ""
-        return "Accesso valido fino al ${Formats.date(end, zone)} circa (si rinnova usando l'app, " +
-            "massimo 180 giorni dal login).$soon"
+        val soon = if (tokens.isReloginSoon(System.currentTimeMillis())) " · PRESTO" else ""
+        return "~${Formats.date(end, zone)}$soon"
     }
 
-    private companion object {
-        const val HOUR = 60 * 60 * 1000L
-        const val DAY = 24 * HOUR
-        const val MAX_SESSION_DAYS = 180L
+    companion object {
+        private const val HOUR = 60 * 60 * 1000L
+        private const val DAY = 24 * HOUR
+        private const val MAX_SESSION_DAYS = 180L
+        private const val EXTRA_LOGIN_OK = "login_ok"
+        private const val EXTRA_LOGIN_MESSAGE = "login_message"
+
+        /** Ritorno dal login: riapre questa schermata (o quella già aperta) con l'esito. */
+        fun loginResultIntent(context: Context, ok: Boolean, message: String): Intent =
+            Intent(context, VolvoSettingsActivity::class.java)
+                .putExtra(EXTRA_LOGIN_OK, ok)
+                .putExtra(EXTRA_LOGIN_MESSAGE, message)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

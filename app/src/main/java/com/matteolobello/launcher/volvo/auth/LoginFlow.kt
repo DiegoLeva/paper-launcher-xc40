@@ -8,10 +8,10 @@ import android.webkit.CookieManager
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
-import com.matteolobello.launcher.ui.activity.LauncherActivity
 import com.matteolobello.launcher.volvo.VolvoModule
 import com.matteolobello.launcher.volvo.data.LoginMode
 import com.matteolobello.launcher.volvo.data.RefreshTrigger
+import com.matteolobello.launcher.volvo.ui.VolvoSettingsActivity
 import kotlinx.coroutines.launch
 
 /** Avvio e chiusura del login, condivisi da riquadro, impostazioni e activity di ritorno. */
@@ -52,7 +52,8 @@ object LoginFlow {
     }
 
     /**
-     * Completa il login con i parametri del ritorno, poi torna alla home e aggiorna il riquadro.
+     * Completa il login con i parametri del ritorno, avvia la lettura dei dati e riapre
+     * «Account Volvo» con l'esito (non la home del fork, che mostrerebbe il riquadro chiaro).
      * [onDone] viene chiamato sul main thread a lavoro finito.
      */
     fun complete(
@@ -66,21 +67,28 @@ object LoginFlow {
         val module = VolvoModule.get(activity)
         val appContext = activity.applicationContext
         module.appScope.launch {
+            var ok = false
             val message = try {
                 val tokens = module.auth.completeLogin(code, state, error, errorDescription)
+                ok = true
                 launch { module.repository.refresh(RefreshTrigger.MANUAL) }
                 if (tokens.isRememberMeMissing) {
-                    "Accesso effettuato, ma senza «Ricordami» dura al massimo 12 ore"
+                    "Volvo ID collegato, ma senza «Ricordami» l'accesso dura al massimo 12 ore"
                 } else {
-                    "Accesso a Volvo ID effettuato"
+                    "Volvo ID collegato"
                 }
             } catch (e: AuthException) {
-                "Accesso non riuscito: ${e.message}"
+                e.message ?: "Volvo ID ha rifiutato l'accesso."
             } catch (e: Exception) {
-                "Accesso non riuscito"
+                "Errore durante l'accesso. Riprova."
             }
-            Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
-            goHome(appContext)
+            val result = VolvoSettingsActivity.loginResultIntent(appContext, ok, message)
+            // Dall'activity di ritorno, ancora in primo piano: Android lascia aprire la schermata.
+            try {
+                if (!activity.isFinishing) activity.startActivity(result) else appContext.startActivity(result)
+            } catch (e: Exception) {
+                Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
+            }
             onDone()
         }
     }
@@ -93,12 +101,5 @@ object LoginFlow {
         module.carImageCache.clear()
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
-    }
-
-    private fun goHome(context: Context) {
-        context.startActivity(
-            Intent(context, LauncherActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        )
     }
 }

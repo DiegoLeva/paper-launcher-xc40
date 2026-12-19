@@ -78,9 +78,14 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
   posizione e riga stati, così i pulsanti restano interi (niente scroll interno).
 - Comandi: `HoldCommandButton` (700 ms, anello, vibrazione), `CommandRunner` (avviso se l'auto non
   è raggiungibile, BiometricPrompt per Sblocca, Avvio motore e allarme ridotto).
-- `VolvoSettingsActivity` (FLAG_SECURE): chiavi, login, prova connessione, scelta auto, VIN,
-  aggiornamento in background (WorkManager, 30 min, spento di base).
-- `VolvoTheme` deriva da `Theme.MaterialComponents.Light` (barra chiara, testo scuro).
+- `VolvoSettingsActivity` («Account Volvo», FLAG_SECURE): chiavi, login, prova connessione, scelta
+  auto, VIN, aggiornamento in background (WorkManager, 30 min, spento di base). Grafica in
+  `AccountScreen` (codice, niente XML): scura come il widget, pannello di stato con spia e righe
+  tecniche. Tema `VolvoWidgetScreen`, stesso task di «Widget Volvo» (`taskAffinity`). Dopo il
+  login `LoginFlow.complete` riapre questa schermata con l'esito (`loginResultIntent`), non la
+  home del fork. `AccountScreenRenderTest` la disegna in `app/build/volvo-account/`.
+- Icona: vettoriale `drawable/ic_launcher_fg` («XC40», barretta rossa, linea ramata) su fondo
+  `#191816`, anche monocroma. Nessun logo Volvo. `AppIconRenderTest` → `app/build/volvo-icon/`.
 - `VolvoCardRenderTest` (Robolectric, grafica nativa) disegna il riquadro nei vari stati in
   `app/build/volvo-card/*.png`: serve a controllare il layout senza telefono.
 
@@ -137,5 +142,10 @@ Specifica completa: `../PROMPT_CLAUDE_CODE.md` (fuori dal repository). Risponder
   `CardStateMapper` nasconde «Spegni motore» se `engine-status` è STOPPED e «Avvia motore» se è
   RUNNING. La pagina `docs/callback` è scura e tecnica (`callback.css`, colori del widget, font
   di sistema: nessun font esterno per via della CSP). Custom Tab con barra scura.
-  Scritte senza SDK Android: da compilare e provare sul PC di Diego.
+  Scritte senza SDK Android, poi compilate e provate sul PC.
+- [x] Correzioni del 19/12/2026 (2): «Account Volvo» scuro e tecnico; dopo il login si torna lì
+  invece che alla home del fork (riquadro chiaro). «Spegni motore» solo se il motore gira: stato
+  RUNNING recente (meno di 20 min) o avvio partito dall'app entro la durata scelta più 1 minuto
+  (`engine_started_window` nelle prefs, cancellato da Spegni anche se rifiutato); altrimenti
+  «Avvia motore». Nuova icona dell'app. 112 test JVM verdi.
 - [ ] Fase 6: verifica finale.

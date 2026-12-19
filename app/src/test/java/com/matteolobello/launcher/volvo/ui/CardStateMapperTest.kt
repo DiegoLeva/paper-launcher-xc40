@@ -59,14 +59,19 @@ class CardStateMapperTest {
         waitSeconds: Int = 0,
         dailyLimit: Boolean = false,
         cooldownUntil: Long? = null,
+        nowMillis: Long = now,
+        engineStartedAt: Long? = null,
+        engineUntil: Long? = null,
     ) = CardInput(
         configComplete = configComplete,
         auth = auth,
         snapshot = snapshot,
         refreshing = refreshing,
         lastOutcome = outcome,
-        nowMillis = now,
+        nowMillis = nowMillis,
         climateStartedAtMillis = climateStartedAt,
+        engineStartedAtMillis = engineStartedAt,
+        engineRunningUntilMillis = engineUntil,
         commandWaitSeconds = waitSeconds,
         dailyLimitReached = dailyLimit,
         cooldownUntilMillis = cooldownUntil,
@@ -296,6 +301,44 @@ class CardStateMapperTest {
         val c = CardStateMapper.map(input(snapshot = withEngine("engine_status_running.json"))).commands
         assertTrue(VolvoCommand.ENGINE_STOP in c.overflow)
         assertFalse(VolvoCommand.ENGINE_START in c.overflow)
+    }
+
+    private fun engineCommands(c: CommandsUi) =
+        c.overflow.filter { it == VolvoCommand.ENGINE_START || it == VolvoCommand.ENGINE_STOP }
+
+    @Test
+    fun engineStatusUnknown_showsOnlyStart() {
+        val noStatus = snapshot(allFixtures.mapNotNull { (e, f) ->
+            when (e) {
+                Endpoint.ENGINE_STATUS -> null
+                Endpoint.COMMANDS -> e to "commands_engine.json"
+                else -> e to f
+            }
+        })
+        assertEquals(listOf(VolvoCommand.ENGINE_START), engineCommands(CardStateMapper.map(input(snapshot = noStatus)).commands))
+    }
+
+    @Test
+    fun oldRunningStatus_isIgnored() {
+        // «Acceso» delle 08:30 letto due ore dopo: l'avvio a distanza si è già spento da solo.
+        val c = CardStateMapper.map(input(snapshot = withEngine("engine_status_running.json"), nowMillis = now + 2 * 3_600_000L)).commands
+        assertEquals(listOf(VolvoCommand.ENGINE_START), engineCommands(c))
+    }
+
+    @Test
+    fun startSentFromApp_showsStop_untilItsTimeEnds() {
+        // Stato del motore vecchio (spento alle 08:30), avvio inviato alle 08:32 per 10 minuti.
+        val started = now - 60_000L
+        val during = input(snapshot = withEngine("engine_status.json"), engineStartedAt = started, engineUntil = started + 11 * 60_000L)
+        assertEquals(listOf(VolvoCommand.ENGINE_STOP), engineCommands(CardStateMapper.map(during).commands))
+    }
+
+    @Test
+    fun stoppedReportedAfterStart_showsStartAgain() {
+        // Avvio alle 08:20, l'auto dice «spento» alle 08:30: il motore si è fermato prima del tempo.
+        val started = now - 13 * 60_000L
+        val c = input(snapshot = withEngine("engine_status.json"), engineStartedAt = started, engineUntil = started + 16 * 60_000L)
+        assertEquals(listOf(VolvoCommand.ENGINE_START), engineCommands(CardStateMapper.map(c).commands))
     }
 
     @Test

@@ -264,6 +264,8 @@ class VolvoCardView @JvmOverloads constructor(
             lastOutcome = repo.lastOutcome.value,
             nowMillis = System.currentTimeMillis(),
             climateStartedAtMillis = repo.climateStartedAtMillis(),
+            engineStartedAtMillis = repo.engineStartWindow()?.first,
+            engineRunningUntilMillis = repo.engineStartWindow()?.second,
             commandWaitSeconds = repo.commandWaitSeconds(),
             dailyLimitReached = module.callCounter.isSoftLimitReached,
             cooldownUntilMillis = module.rateLimitGate.cooldownUntil(),

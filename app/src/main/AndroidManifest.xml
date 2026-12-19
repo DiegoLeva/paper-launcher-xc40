@@ -89,12 +89,17 @@
         <activity
             android:name=".volvo.auth.VolvoLoginActivity"
             android:exported="false"
-            android:theme="@style/VolvoTheme" />
+            android:taskAffinity="it.diegoleva.paperlauncher.widget"
+            android:theme="@style/VolvoWidgetScreen" />
+        <!-- Stesso task di «Widget Volvo»: Indietro torna lì, il ritorno dal login riapre questa. -->
         <activity
             android:name=".volvo.ui.VolvoSettingsActivity"
             android:exported="false"
             android:label="@string/volvo_settings"
-            android:theme="@style/VolvoTheme" />
+            android:launchMode="singleTop"
+            android:taskAffinity="it.diegoleva.paperlauncher.widget"
+            android:theme="@style/VolvoWidgetScreen"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <!-- Widget per la home (anche per Paper Launcher dal Play Store). -->
         <receiver

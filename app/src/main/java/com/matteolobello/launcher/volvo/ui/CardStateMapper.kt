@@ -478,10 +478,11 @@ object CardStateMapper {
     // --- comandi ---
 
     private fun commands(input: CardInput): CommandsUi {
-        val engine = input.snapshot.engineStatus?.value?.uppercase()
+        // Volvo elenca sempre sia avvio sia spegnimento: se ne mostra uno solo, secondo lo stato.
+        val running = engineRunning(input)
         val available = input.snapshot.commandNames.orEmpty()
             .mapNotNull { VolvoCommand.fromListName(it) }
-            .filterNot { (it == VolvoCommand.ENGINE_STOP && engine == "STOPPED") || (it == VolvoCommand.ENGINE_START && engine == "RUNNING") }
+            .filterNot { (it == VolvoCommand.ENGINE_STOP && !running) || (it == VolvoCommand.ENGINE_START && running) }
             .toSet()
         val climateActive = input.climateStartedAtMillis != null
         val primary = buildList {
@@ -502,6 +503,27 @@ object CardStateMapper {
             waitSeconds = input.commandWaitSeconds,
         )
     }
+
+    /**
+     * Il motore gira se l'auto lo dice con un dato recente, oppure se l'avvio è partito da qui e
+     * la durata scelta non è finita (e l'auto non ha detto «spento» dopo l'avvio). Uno stato
+     * «acceso» vecchio non conta: l'avvio a distanza si spegne da solo dopo al massimo 15 minuti.
+     */
+    internal fun engineRunning(input: CardInput): Boolean {
+        val status = input.snapshot.engineStatus
+        val value = status?.value?.uppercase()
+        val at = status?.timestampMillis
+        val started = input.engineStartedAtMillis
+        val until = input.engineRunningUntilMillis
+        if (started != null && until != null && until > input.nowMillis) {
+            val stoppedAfterStart = value == "STOPPED" && at != null && at > started + ENGINE_REPORT_GRACE_MILLIS
+            return !stoppedAfterStart
+        }
+        return value == "RUNNING" && (at == null || input.nowMillis - at < ENGINE_RUNNING_TRUST_MILLIS)
+    }
+
+    private const val ENGINE_RUNNING_TRUST_MILLIS = 20 * 60 * 1000L
+    private const val ENGINE_REPORT_GRACE_MILLIS = 30 * 1000L
 
     private val OVERFLOW_ORDER = listOf(
         VolvoCommand.HONK,

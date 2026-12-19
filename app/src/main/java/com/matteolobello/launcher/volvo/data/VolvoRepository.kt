@@ -153,6 +153,7 @@ class VolvoRepository(
     /** Cancella i dati dell'auto salvati (all'uscita o al cambio di veicolo). */
     fun clearVehicleData() {
         _snapshot.value = VehicleSnapshot()
+        prefs.remove(KEY_ENGINE_STARTED)
         scope.launch(ioDispatcher) { cache.clear() }
     }
 
@@ -203,8 +204,10 @@ class VolvoRepository(
         val readyUntil = if (command == VolvoCommand.UNLOCK) epochMillis(data.opt("readyToUnlockUntil")) else null
 
         if (outcome != CommandOutcome.FAILED) {
-            onCommandAccepted(command)
+            onCommandAccepted(command, runtimeMinutes)
         } else if (command == VolvoCommand.ENGINE_START || command == VolvoCommand.ENGINE_STOP) {
+            // «Spegni» rifiutato: il motore quasi certamente non gira più.
+            if (command == VolvoCommand.ENGINE_STOP) prefs.remove(KEY_ENGINE_STARTED)
             // Rifiutato: di solito l'elenco o lo stato del motore erano vecchi. Li riallinea subito.
             scheduleFollowUp(ENGINE_ENDPOINTS, 1_000L)
         }
@@ -225,12 +228,32 @@ class VolvoRepository(
         return t.takeIf { clock() - it < CLIMATE_DISPLAY_MILLIS }
     }
 
-    private fun onCommandAccepted(command: VolvoCommand) {
+    /**
+     * Avvio del motore partito da qui: (inizio, fine prevista). La fine è la durata scelta più un
+     * minuto; dopo non conta più, anche se l'auto non manda mai lo stato del motore.
+     */
+    fun engineStartWindow(): Pair<Long, Long>? {
+        val parts = prefs.get(KEY_ENGINE_STARTED)?.split(",") ?: return null
+        val start = parts.getOrNull(0)?.toLongOrNull() ?: return null
+        val end = parts.getOrNull(1)?.toLongOrNull() ?: return null
+        return (start to end).takeIf { end > clock() }
+    }
+
+    private fun onCommandAccepted(command: VolvoCommand, runtimeMinutes: Int?) {
         when (command) {
             VolvoCommand.LOCK, VolvoCommand.LOCK_REDUCED_GUARD, VolvoCommand.UNLOCK ->
                 scheduleFollowUp(setOf(Endpoint.DOORS), 10_000L, 30_000L)
-            VolvoCommand.ENGINE_START, VolvoCommand.ENGINE_STOP ->
+            VolvoCommand.ENGINE_START -> {
+                val minutes = (runtimeMinutes ?: 0).let { if (it <= 0) 15 else it.coerceAtMost(15) }
+                val now = clock()
+                val end = now + (minutes + 1) * 60_000L
+                prefs.put(KEY_ENGINE_STARTED, "$now,$end")
+                scheduleFollowUp(ENGINE_ENDPOINTS, 20_000L, 60_000L, end - now)
+            }
+            VolvoCommand.ENGINE_STOP -> {
+                prefs.remove(KEY_ENGINE_STARTED)
                 scheduleFollowUp(ENGINE_ENDPOINTS, 20_000L, 60_000L)
+            }
             VolvoCommand.CLIMATIZATION_START -> prefs.put(KEY_CLIMATE_STARTED, clock().toString())
             VolvoCommand.CLIMATIZATION_STOP -> prefs.remove(KEY_CLIMATE_STARTED)
             else -> Unit
@@ -353,6 +376,7 @@ class VolvoRepository(
         const val ERROR_RETRY_MILLIS = 60_000L
         const val CLIMATE_DISPLAY_MILLIS = 30 * 60 * 1000L
         private const val KEY_CLIMATE_STARTED = "climate_started_at"
+        private const val KEY_ENGINE_STARTED = "engine_started_window"
         private val ENGINE_ENDPOINTS = setOf(Endpoint.ENGINE_STATUS, Endpoint.COMMANDS)
     }
 }

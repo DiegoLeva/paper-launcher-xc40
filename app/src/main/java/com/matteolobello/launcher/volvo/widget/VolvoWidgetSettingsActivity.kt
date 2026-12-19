@@ -5,7 +5,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputFilter
@@ -345,17 +347,19 @@ class VolvoWidgetSettingsActivity : AppCompatActivity() {
     }
 
     private fun link(text: String, action: () -> Unit): View {
-        val item = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(14f), 0, dp(10f))
+        // Sottolineatura rossa lunga quanto il testo.
+        val underline = LayerDrawable(arrayOf(ColorDrawable(chrome.accent))).apply {
+            setLayerGravity(0, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
+            setLayerHeight(0, dp(2f))
+        }
+        val item = label(text, 12f, chrome.text, fonts.medium, 0.2f).apply {
+            background = underline
+            setPadding(0, 0, 0, dp(5f))
             setOnClickListener { action() }
         }
-        item.addView(label(text, 12f, chrome.text, fonts.medium, 0.2f))
-        item.addView(View(this).apply { setBackgroundColor(chrome.accent) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2f)).apply {
-            topMargin = dp(3f)
-        })
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(14f), 0, dp(10f))
             addView(item, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
     }

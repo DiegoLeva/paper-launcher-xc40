@@ -111,6 +111,9 @@ data class CardInput(
     val lastOutcome: RefreshOutcome?,
     val nowMillis: Long,
     val climateStartedAtMillis: Long? = null,
+    /** Avvio del motore inviato da questa app e accettato: quando, e fino a quando dovrebbe girare. */
+    val engineStartedAtMillis: Long? = null,
+    val engineRunningUntilMillis: Long? = null,
     val commandWaitSeconds: Int = 0,
     val dailyLimitReached: Boolean = false,
     val cooldownUntilMillis: Long? = null,
