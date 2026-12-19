@@ -2,24 +2,41 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191816">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Paper XC40 · Accesso</title>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="callback.css">
 </head>
-<body>
-  <main>
-    <section class="card">
-      <h1>Paper XC40</h1>
-      <p id="msg-ok">Accesso completato. Torna all'app per finire.</p>
-      <p id="msg-error" class="error" hidden></p>
-      <p id="msg-empty" hidden>Questa pagina serve solo al ritorno dall'accesso con Volvo ID.</p>
-      <a id="back" class="button" href="#">Torna a Paper XC40</a>
-      <p class="muted">Se l'app non si apre da sola, tocca il pulsante.
-        I dati di questa pagina non vengono salvati né inviati altrove.</p>
+<body data-state="ok">
+  <main class="frame">
+    <header>
+      <p class="brand">VOLVO</p>
+      <span class="bar"></span>
+      <p class="sub">PAPER XC40 · VOLVO ID</p>
+    </header>
+
+    <section>
+      <p class="status"><span class="led"></span><span id="status-text">ACCESSO COMPLETATO</span></p>
+      <p id="msg-ok" class="lead">Torna all'app per finire il collegamento.</p>
+      <p id="msg-error" class="lead error" hidden></p>
+      <p id="msg-empty" class="lead" hidden>Questa pagina serve solo al ritorno dall'accesso con Volvo ID.</p>
+
+      <div id="progress" class="progress" aria-hidden="true"><i></i></div>
+
+      <a id="back" class="button" href="#">TORNA A PAPER XC40</a>
+      <p class="hint">Se l'app non si apre da sola, tocca il pulsante.</p>
     </section>
+
+    <dl class="specs">
+      <div><dt>PROTOCOLLO</dt><dd>OAUTH 2.0 · PKCE S256</dd></div>
+      <div><dt>CODICE</dt><dd id="spec-code">RICEVUTO</dd></div>
+      <div><dt>TOKEN</dt><dd>SOLO SUL TUO TELEFONO</dd></div>
+      <div><dt>QUESTA PAGINA</dt><dd>NESSUN DATO SALVATO</dd></div>
+    </dl>
   </main>
   <script src="callback.js"></script>
 </body>

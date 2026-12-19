@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.webkit.CookieManager
 import android.widget.Toast
+import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import com.matteolobello.launcher.ui.activity.LauncherActivity
 import com.matteolobello.launcher.volvo.VolvoModule
@@ -28,7 +29,16 @@ object LoginFlow {
         }
         when (config.loginMode) {
             LoginMode.BROWSER -> {
-                val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
+                val tab = CustomTabsIntent.Builder()
+                    .setShowTitle(true)
+                    // Barra scura come il riquadro e il widget.
+                    .setDefaultColorSchemeParams(
+                        CustomTabColorSchemeParams.Builder()
+                            .setToolbarColor(0xFF191816.toInt())
+                            .setNavigationBarColor(0xFF191816.toInt())
+                            .build()
+                    )
+                    .build()
                 // La scheda non resta nella pila dopo il ritorno all'app.
                 tab.intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
                 try {

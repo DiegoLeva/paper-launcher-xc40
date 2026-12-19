@@ -25,6 +25,7 @@ import com.matteolobello.launcher.volvo.VolvoModule
 import com.matteolobello.launcher.volvo.api.CommandOutcome
 import com.matteolobello.launcher.volvo.api.CommandResult
 import com.matteolobello.launcher.volvo.api.VolvoCommand
+import com.matteolobello.launcher.volvo.data.Endpoint
 import com.matteolobello.launcher.volvo.data.RefreshTrigger
 import com.matteolobello.launcher.volvo.ui.CardStateMapper
 import com.matteolobello.launcher.volvo.ui.CommandLabels
@@ -51,6 +52,7 @@ class VolvoWidgetActionActivity : AppCompatActivity() {
     private lateinit var message: TextView
     private var commands: CommandsUi? = null
     private var engineMinutes = 10
+    private var busy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,6 +100,15 @@ class VolvoWidgetActionActivity : AppCompatActivity() {
             commands = CardStateMapper.map(input).commands
             val requested = intent.getStringExtra(EXTRA_COMMAND)?.let { name -> VolvoCommand.entries.firstOrNull { it.name == name } }
             show(requested)
+
+            // Elenco comandi e stato del motore possono essere vecchi: li riscarica e, se è
+            // cambiato qualcosa e nessun invio è in corso, ridisegna i pulsanti.
+            module.repository.refreshEndpoints(setOf(Endpoint.ENGINE_STATUS, Endpoint.COMMANDS))
+            val fresh = withContext(Dispatchers.IO) { CardStateMapper.map(WidgetUpdater.currentInput(module)).commands }
+            if (fresh != commands && !busy) {
+                commands = fresh
+                show(requested)
+            }
         }
     }
 
@@ -216,11 +227,13 @@ class VolvoWidgetActionActivity : AppCompatActivity() {
     private fun run(command: VolvoCommand, minutes: Int?, button: HoldCommandButton) {
         runner.run(command, minutes, object : CommandRunner.Listener {
             override fun onSending() {
+                busy = true
                 button.showSending()
                 showMessage("Invio di «${CommandLabels.description(command)}»…", palette.muted)
             }
 
             override fun onResult(result: CommandResult) {
+                busy = false
                 val color = when (result.outcome) {
                     CommandOutcome.DONE -> palette.text
                     CommandOutcome.PENDING -> palette.muted
@@ -242,6 +255,7 @@ class VolvoWidgetActionActivity : AppCompatActivity() {
             }
 
             override fun onCancelled(message: String?) {
+                busy = false
                 button.reset()
                 if (message != null) showMessage(message, palette.accent)
             }

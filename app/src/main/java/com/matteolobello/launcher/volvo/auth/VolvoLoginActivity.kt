@@ -42,7 +42,9 @@ class VolvoLoginActivity : AppCompatActivity() {
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = true
         }
+        progress.indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFFC73833.toInt())
         setContentView(FrameLayout(this).apply {
+            setBackgroundColor(0xFF191816.toInt())
             addView(webView, FrameLayout.LayoutParams(-1, -1))
             addView(progress, FrameLayout.LayoutParams(-1, -2))
         })

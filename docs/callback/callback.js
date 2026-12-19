@@ -17,11 +17,17 @@
   var msgOk = document.getElementById('msg-ok');
   var msgError = document.getElementById('msg-error');
   var msgEmpty = document.getElementById('msg-empty');
+  var statusText = document.getElementById('status-text');
+  var specCode = document.getElementById('spec-code');
 
   if (!hasCode && !error) {
+    document.body.setAttribute('data-state', 'empty');
+    statusText.textContent = 'NESSUN ACCESSO IN CORSO';
+    specCode.textContent = 'ASSENTE';
     msgOk.hidden = true;
     msgEmpty.hidden = false;
     back.hidden = true;
+    document.querySelector('.hint').hidden = true;
     return;
   }
 
@@ -31,9 +37,12 @@
 
   if (error) {
     var description = params.get('error_description');
+    document.body.setAttribute('data-state', 'error');
+    statusText.textContent = 'ACCESSO NON RIUSCITO';
+    specCode.textContent = 'NON RICEVUTO';
     msgOk.hidden = true;
     msgError.hidden = false;
-    msgError.textContent = 'Accesso non riuscito: ' + (description || error);
+    msgError.textContent = (description || error);
   }
 
   // Chrome a volte blocca l'apertura senza un tocco: il pulsante resta comunque visibile.

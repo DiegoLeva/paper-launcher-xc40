@@ -27,9 +27,10 @@ enum class Endpoint(val key: String, val tier: Tier, private val template: Strin
     DIAGNOSTICS("diagnostics", Tier.SLOW, "$CV/diagnostics"),
     ENGINE("engine", Tier.SLOW, "$CV/engine"),
     BRAKES("brakes", Tier.SLOW, "$CV/brakes"),
+    /** L'elenco cambia con lo stato dell'auto (per esempio Avvia/Spegni motore): non basta una volta al giorno. */
+    COMMANDS("commands", Tier.SLOW, "$CV/commands"),
 
     DETAILS("details", Tier.DAILY, CV),
-    COMMANDS("commands", Tier.DAILY, "$CV/commands"),
     ENERGY_CAPABILITIES("energy_capabilities", Tier.DAILY, "/energy/v2/vehicles/{vin}/capabilities"),
     VOC_SUBSCRIPTION("voc_subscription", Tier.DAILY, "/energy/v2/vehicles/{vin}/voc-subscription");
 

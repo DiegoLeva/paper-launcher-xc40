@@ -274,6 +274,30 @@ class CardStateMapperTest {
         assertNull(ui.commands.climateText)
     }
 
+    private fun withEngine(status: String): VehicleSnapshot = snapshot(
+        allFixtures.map { (e, f) ->
+            when (e) {
+                Endpoint.COMMANDS -> e to "commands_engine.json"
+                Endpoint.ENGINE_STATUS -> e to status
+                else -> e to f
+            }
+        }
+    )
+
+    @Test
+    fun engineStopped_hidesStopEngine_butKeepsStart() {
+        val c = CardStateMapper.map(input(snapshot = withEngine("engine_status.json"))).commands
+        assertTrue(VolvoCommand.ENGINE_START in c.overflow)
+        assertFalse(VolvoCommand.ENGINE_STOP in c.overflow)
+    }
+
+    @Test
+    fun engineRunning_showsStopEngine_andHidesStart() {
+        val c = CardStateMapper.map(input(snapshot = withEngine("engine_status_running.json"))).commands
+        assertTrue(VolvoCommand.ENGINE_STOP in c.overflow)
+        assertFalse(VolvoCommand.ENGINE_START in c.overflow)
+    }
+
     @Test
     fun climateStarted_showsStopAndTime() {
         val ui = CardStateMapper.map(input(climateStartedAt = Instant.parse("2026-12-17T08:20:00Z").toEpochMilli()))
